@@ -409,7 +409,7 @@ const EXPR_DICT = {
   '꼬리가 길다':'나쁜 짓이나 비밀이 오래 가면 결국 들키다',
   '배가 아프다':'남이 잘 되는 것을 배 아파하거나 시기한다',
   '발이 길다':'남보다 먼저 움직이거나 행동이 앞서다',
-  '눈썹이 휘다':'일이 많아 몹시 바쁘다',
+  '눈코 뜰 새 없다':'정신을 못 차릴 만큼 매우 바쁘다.',
   '등을 떠밀다':'억지로 또는 강제로 어떤 일을 하게 만들다',
   '목이 빠지도록':'몹시 기다리다',
   '손에 땀을 쥐다':'몹시 긴장되거나 조마조마하다',
@@ -425,7 +425,7 @@ const HINTS = {
   puzzle_1: { title:'준호의 행동 — 추리 방향', body:'준호는 처음에 안 한다고 했다가 친구 말 한마디에 바로 행동을 바꿨어요. <strong>남의 말에 쉽게 흔들리는 성격</strong>과 관련된 표현이에요. 귀와 관련된 신체 표현입니다.' },
   puzzle_2: { title:'방송실 메모 — 추리 방향', body:'메모에 나온 표현은 <strong>적극적으로 행동에 나선다</strong>는 뜻이에요. 발을 벗고 무언가를 한다는 이미지를 떠올려 보세요.' },
   puzzle_3: { title:'소연의 태도 — 추리 방향', body:'소연이는 평소에 비밀을 잘 못 지키기로 유명한데, 지금 이 상황에서는 아무 말도 안 하고 있어요. <strong>비밀을 못 지키는 것 vs 잘 지키는 것</strong>, 두 표현을 비교해 보세요.' },
-  puzzle_4: { title:'동민의 알리바이 — 추리 방향', body:'동민이는 엄청 바쁜 척했지만, 실제 행동을 보면 USB 보관함 근처를 지나갔어요. <strong>매우 바쁘다</strong>는 뜻의 표현을 생각해 보세요. 눈썹과 관련 있어요.' },
+  puzzle_4: { title:'동민의 알리바이 — 추리 방향', body:'동민이는 엄청 바쁜 척했지만, 실제 행동을 보면 USB 보관함 근처를 지나갔어요. <strong>매우 바쁘다</strong>는 뜻의 표현을 생각해 보세요. 눈, 코와 관련 있어요.' },
   puzzle_5: { title:'입 맞추기 단서 — 추리 방향', body:'소연이와 동민이가 미리 같은 말을 하기로 약속한 것 같아요. <strong>여러 사람이 같은 말을 하도록 미리 약속한다</strong>는 뜻의 관용표현을 찾아보세요.' },
   puzzle_6: { title:'준호의 의심 포인트 — 추리 방향', body:'준호는 처음에 범인인 척 행동했지만 실제로는 이용당한 거예요. <strong>겁이 없고 배짱이 두둑하다</strong>는 표현이 동민이에게 해당해요. 간(肝)과 관련된 표현입니다.' },
   puzzle_7: { title:'긴급 상황 — 추리 방향', body:'내일 발표회까지 USB를 찾아야 한다는 상황이에요. <strong>급하고 위급한 상황이 닥쳤다</strong>는 뜻의 표현을 생각해 보세요. 발등과 불이 관련 있어요.' },
@@ -782,7 +782,7 @@ function selectSuspect(card,who){
 }
 function sc(v){return v<30?'suspicion-low':v<60?'suspicion-mid':'suspicion-high';}
 
-/* PUZZLE 4 — 눈썹이 휘다 (정답: 2번) */
+/* PUZZLE 4 — 눈코 뜰 새 없다 (정답: 2번) */
 function renderPuzzle_4(el){
   state.totalQuestions++;
   el.innerHTML=`
@@ -792,14 +792,14 @@ function renderPuzzle_4(el){
       <div class="puzzle-scene">
         동민이는 면담에서 "교실에서 계속 공부하고 있었다"고 했다.<br>
         실제로 같은 반 친구들에게 물어보니, 동민이는 그날 오후 내내<br>
-        <strong>"나 오늘 너무 바빠서 눈썹이 휠 것 같아"</strong>라며 돌아다녔다고 한다.<br><br>
+        <strong>"나 오늘 너무 바빠서 눈코 뜰 새가 없어"</strong>라며 돌아다녔다고 한다.<br><br>
         그런데 CCTV에는 2시 28분에 방송실 복도에 있었다.
       </div>
-      <div class="puzzle-question">🕵️ "눈썹이 휘다"는 무슨 뜻일까요?</div>
+      <div class="puzzle-question">🕵️ "눈코 뜰 새 없다"는 무슨 뜻일까요?</div>
       <div class="choices" id="c-4">
-        ${cb(0,'눈썹이 실제로 구부러질 만큼 놀랐다')}
+        ${cb(0,'깜짝 놀라다')}
         ${cb(1,'화가 너무 많이 났다')}
-        ${cb(2,'몹시 바빠서 정신이 없다')}
+        ${cb(2,'정신을 못 차릴 만큼 매우 바쁘다.')}
         ${cb(3,'졸려서 눈이 감긴다')}
       </div>
       <div class="answer-feedback" id="f-4"></div>
@@ -811,9 +811,9 @@ function renderPuzzle_4(el){
     </div>
   `;
   sp('c-4','f-4',2,'puzzle_4',[
-    {ok:false,text:'"눈썹이 휘다"는 놀람이 아니에요. 업무량이나 상황과 관련이 있어요.'},
+    {ok:false,text:'"눈코 뜰 새 없다"는 놀람이 아니에요. 업무량이나 상황과 관련이 있어요.'},
     {ok:false,text:'화남과는 관계가 없어요. 바쁨의 정도를 표현하는 말이에요.'},
-    {ok:true,text:`맞습니다! <strong>눈썹이 휘다</strong>는 일이 너무 많아 몹시 바쁘다는 뜻이에요.<br><br>🔍 <strong>사건 연결:</strong> 동민이는 바쁜 척했지만 CCTV에 찍혔어요. <strong>알리바이가 거짓</strong>임이 드러났습니다.`},
+    {ok:true,text:`맞습니다! <strong>눈코 뜰 새 없다</strong>는 일이 너무 많아 몹시 바쁘다는 뜻이에요.<br><br>🔍 <strong>사건 연결:</strong> 동민이는 바쁜 척했지만 CCTV에 찍혔어요. <strong>알리바이가 거짓</strong>임이 드러났습니다.`},
     {ok:false,text:'졸림과는 관계없어요. 바쁜 정도를 과장해서 표현하는 말이에요.'}
   ]);
 }
@@ -1073,7 +1073,7 @@ function renderScene_Final(el){
       <div class="briefing-body">
         ${state.solvedPuzzles.has('puzzle_1')?'✅':'❌'} 준호 — <strong>귀가 얇아서</strong> 동민에게 이용당함<br>
         ${state.solvedPuzzles.has('puzzle_3')?'✅':'❌'} 소연 — 평소 <strong>입이 가볍지만</strong> 이번만 침묵, 공범<br>
-        ${state.solvedPuzzles.has('puzzle_4')?'✅':'❌'} 동민 — <strong>눈썹 휘도록 바쁜 척</strong>, CCTV 알리바이 불일치<br>
+        ${state.solvedPuzzles.has('puzzle_4')?'✅':'❌'} 동민 — <strong>눈코 뜰 새 없이 바쁜 척</strong>, CCTV 알리바이 불일치<br>
         ${state.solvedPuzzles.has('match_puzzle')?'✅':'❌'} 표현-인물 매칭 완료<br>
         ${state.foundHidden?'⭐ 숨겨진 단서 발견':''}
       </div>
