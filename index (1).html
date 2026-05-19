@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관용표현 방탈출 — 축제 USB의 비밀</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy-light:#1a2e44;--steel:#1e3350;
+  --accent:#e8a634;--accent-dim:rgba(232,166,52,0.15);--accent-glow:rgba(232,166,52,0.4);
+  --red-alert:#e84040;--red-dim:rgba(232,64,64,0.15);
+  --green-ok:#3adf8a;--green-dim:rgba(58,223,138,0.12);
+  --text-primary:#e8e4d9;--text-secondary:#8899aa;--text-muted:#55687a;
+  --border:rgba(255,255,255,0.07);--border-accent:rgba(232,166,52,0.3);
+  --card-bg:rgba(20,34,50,0.9);--card-bg-hover:rgba(26,46,68,0.95);
+  --shadow:0 8px 32px rgba(0,0,0,0.5);--r:10px;--r-lg:16px;
+  --transition:0.25s cubic-bezier(0.4,0,0.2,1)
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--navy);color:var(--text-primary);min-height:100vh;overflow-x:hidden}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse 80% 60% at 20% 80%,rgba(13,35,60,0.8) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 20%,rgba(30,51,80,0.6) 0%,transparent 50%),var(--navy);z-index:0;pointer-events:none}
+#bg-canvas::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:48px 48px}
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;z-index:100;display:none;padding:10px 20px;background:rgba(13,27,42,0.95);border-bottom:1px solid var(--border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#hud.active{display:flex;align-items:center;gap:12px}
+#hud-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+#hud-name{font-size:0.78rem;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud-name span{color:var(--accent);font-weight:600}
+#hud-type-badge{font-size:0.7rem;padding:2px 8px;border-radius:20px;background:var(--accent-dim);color:var(--accent);border:1px solid var(--border-accent);white-space:nowrap}
+#hud-center{flex:1;display:flex;align-items:center;justify-content:center}
+#hud-progress{display:flex;gap:5px;align-items:center}
+.prog-dot{width:8px;height:8px;border-radius:50%;background:var(--text-muted);transition:background var(--transition)}
+.prog-dot.done{background:var(--green-ok)}
+.prog-dot.current{background:var(--accent);box-shadow:0 0 6px var(--accent-glow)}
+#hud-right{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end}
+#timer-wrap{display:flex;align-items:center;gap:6px;font-size:0.85rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text-secondary);transition:color 0.5s}
+#timer-wrap.warning{color:var(--accent)}
+#timer-wrap.danger{color:var(--red-alert);animation:pulse-text 0.8s ease-in-out infinite}
+@keyframes pulse-text{0%,100%{opacity:1}50%{opacity:0.5}}
+#hint-btn{font-size:0.75rem;padding:5px 12px;border-radius:20px;background:transparent;border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;transition:all var(--transition);white-space:nowrap}
+#hint-btn:hover{border-color:var(--accent);color:var(--accent)}
+#hint-counter{font-size:0.7rem;color:var(--text-muted);white-space:nowrap}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;align-items:center;width:100%;max-width:700px;margin:0 auto;padding:24px 16px 80px;animation:fadeSlideIn 0.4s ease forwards}
+.screen.active{display:flex}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* INTRO */
+#screen-intro{justify-content:center;min-height:100vh;padding-top:0;padding-bottom:0}
+.intro-inner{width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:28px}
+.case-stamp{font-size:0.68rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-muted);border:1px solid var(--border);padding:5px 14px;border-radius:4px;display:inline-block}
+.intro-title{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;line-height:1.1;color:var(--text-primary);letter-spacing:-0.02em}
+.intro-title em{color:var(--accent);font-style:normal;display:block}
+.intro-sub{font-size:0.88rem;color:var(--text-secondary);line-height:1.7;max-width:420px}
+.input-group{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.input-label{font-size:0.8rem;color:var(--text-secondary);letter-spacing:0.05em}
+.text-input{width:100%;padding:13px 16px;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);color:var(--text-primary);font-family:inherit;font-size:1rem;outline:none;transition:border-color var(--transition)}
+.text-input:focus{border-color:var(--accent)}
+.text-input::placeholder{color:var(--text-muted)}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:480px}
+.type-card{padding:16px 10px;border-radius:var(--r);cursor:pointer;border:1.5px solid var(--border);background:var(--card-bg);transition:all var(--transition);text-align:center;user-select:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.type-card:hover{border-color:var(--border-accent);background:var(--card-bg-hover);transform:translateY(-2px)}
+.type-card.selected{border-color:var(--accent);background:var(--accent-dim);box-shadow:0 0 20px var(--accent-glow)}
+.type-icon{font-size:1.6rem}.type-name{font-size:0.85rem;font-weight:700;color:var(--text-primary)}
+.type-desc{font-size:0.72rem;color:var(--text-secondary);line-height:1.4}
+
+/* BUTTONS */
+.btn-primary{padding:13px 36px;border-radius:var(--r);background:var(--accent);color:#0d1b2a;font-size:0.95rem;font-weight:800;font-family:inherit;border:none;cursor:pointer;transition:all var(--transition);letter-spacing:0.02em}
+.btn-primary:hover{background:#f0b844;transform:translateY(-1px);box-shadow:0 8px 24px var(--accent-glow)}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-secondary{padding:10px 24px;border-radius:var(--r);background:transparent;color:var(--text-secondary);font-size:0.85rem;font-family:inherit;border:1px solid var(--border);cursor:pointer;transition:all var(--transition)}
+.btn-secondary:hover{border-color:var(--border-accent);color:var(--accent)}
+.continue-btn{margin-top:12px;align-self:stretch;padding:13px;border-radius:var(--r);text-align:center;background:transparent;border:1px solid var(--border);color:var(--text-secondary);font-family:inherit;font-size:0.85rem;cursor:pointer;transition:all var(--transition);width:100%}
+.continue-btn:hover{border-color:var(--border-accent);color:var(--accent)}
+.continue-btn.primary{background:var(--accent);color:#0d1b2a;font-weight:700;border-color:transparent}
+.continue-btn.primary:hover{background:#f0b844}
+
+/* SCENE COMPONENTS */
+.scene-header{width:100%;margin-bottom:18px}
+.scene-location{font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+.scene-title{font-size:1.25rem;font-weight:700;color:var(--text-primary)}
+.brief-badge{display:inline-flex;align-items:center;gap:6px;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--red-alert);border:1px solid rgba(232,64,64,0.3);padding:4px 10px;border-radius:4px;background:var(--red-dim);margin-bottom:14px}
+.brief-badge::before{content:'●';font-size:0.55rem;animation:blink 1.2s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.briefing-card{width:100%;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+.briefing-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.briefing-title{font-size:1.1rem;font-weight:700;margin-bottom:12px;color:var(--text-primary)}
+.briefing-body{font-size:0.88rem;color:var(--text-secondary);line-height:1.8}
+.briefing-body strong{color:var(--text-primary)}
+.file-card{width:100%;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+.file-icon{width:36px;height:36px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--border-accent);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.file-info .file-name{font-size:0.88rem;font-weight:600;color:var(--text-primary);margin-bottom:2px}
+.file-info .file-desc{font-size:0.75rem;color:var(--text-secondary)}
+
+/* EVIDENCE */
+.evidence-board{width:100%;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;margin-bottom:16px}
+.evidence-board-title{font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.evidence-board-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.evidence-items{display:flex;flex-direction:column;gap:10px}
+.evidence-item{padding:14px 16px;border-radius:var(--r);cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,0.02);transition:all var(--transition);display:flex;align-items:center;gap:12px}
+.evidence-item:hover{border-color:var(--border-accent);background:var(--card-bg-hover);transform:translateX(3px)}
+.ev-icon{font-size:1.1rem;width:32px;text-align:center;flex-shrink:0}
+.ev-content{flex:1;min-width:0}
+.ev-name{font-size:0.88rem;font-weight:600;color:var(--text-primary);margin-bottom:2px}
+.ev-hint{font-size:0.75rem;color:var(--text-secondary)}
+.ev-badge{font-size:0.68rem;padding:2px 7px;border-radius:10px;border:1px solid transparent;white-space:nowrap;flex-shrink:0}
+.ev-badge.new{background:var(--green-dim);border-color:rgba(58,223,138,0.3);color:var(--green-ok)}
+.ev-badge.hidden{background:rgba(232,166,52,0.1);border-color:var(--border-accent);color:var(--accent)}
+
+/* CHAT */
+.chat-window{width:100%;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px}
+.chat-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.02)}
+.chat-avatar{width:28px;height:28px;border-radius:50%;background:var(--steel);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:var(--accent);flex-shrink:0}
+.chat-name{font-size:0.85rem;font-weight:600}
+.chat-status{font-size:0.72rem;color:var(--green-ok);margin-left:auto;display:flex;align-items:center;gap:4px}
+.chat-status::before{content:'●';font-size:0.5rem}
+.chat-body{padding:16px;display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto}
+.chat-body::-webkit-scrollbar{width:4px}
+.chat-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg.me{flex-direction:row-reverse}
+.msg-bubble{max-width:75%;padding:9px 13px;border-radius:16px;font-size:0.85rem;line-height:1.6}
+.msg .msg-bubble{background:var(--steel);color:var(--text-primary);border-bottom-left-radius:4px}
+.msg.me .msg-bubble{background:var(--accent-dim);border:1px solid var(--border-accent);color:var(--text-primary);border-bottom-right-radius:4px}
+.msg-time{font-size:0.65rem;color:var(--text-muted);flex-shrink:0;padding-bottom:4px}
+
+/* PUZZLE */
+.puzzle-card{width:100%;background:var(--card-bg);border:1px solid var(--border-accent);border-radius:var(--r-lg);padding:22px;margin-bottom:16px;position:relative}
+.puzzle-tag{font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.puzzle-tag::before{content:'';width:16px;height:1px;background:var(--accent)}
+.puzzle-scene{font-size:0.92rem;line-height:1.8;color:var(--text-primary);margin-bottom:18px;padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--r);border-left:2px solid var(--accent)}
+.puzzle-question{font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.5}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice-btn{padding:13px 16px;border-radius:var(--r);cursor:pointer;border:1.5px solid var(--border);background:rgba(255,255,255,0.02);color:var(--text-primary);font-family:inherit;font-size:0.88rem;text-align:left;transition:all var(--transition);display:flex;align-items:center;gap:10px}
+.choice-btn:hover:not(.answered){border-color:var(--border-accent);background:var(--card-bg-hover);transform:translateX(4px)}
+.choice-btn.correct{border-color:var(--green-ok);background:var(--green-dim);color:var(--green-ok)}
+.choice-btn.wrong{border-color:var(--red-alert);background:var(--red-dim)}
+.choice-btn.answered{cursor:not-allowed}
+.choice-num{width:22px;height:22px;border-radius:50%;background:var(--steel);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0;transition:all var(--transition)}
+.choice-btn.correct .choice-num{background:var(--green-ok);color:#000}
+.choice-btn.wrong .choice-num{background:var(--red-alert);color:#fff}
+.answer-feedback{padding:14px 16px;border-radius:var(--r);font-size:0.85rem;line-height:1.7;display:none;margin-top:12px}
+.answer-feedback.correct{background:var(--green-dim);border:1px solid rgba(58,223,138,0.2);color:var(--text-primary);display:block}
+.answer-feedback.wrong{background:var(--red-dim);border:1px solid rgba(232,64,64,0.2);color:var(--text-primary);display:block}
+.feedback-icon{font-weight:700;margin-right:6px}
+.retry-hint{font-size:0.78rem;color:var(--accent);margin-top:8px;display:block}
+
+/* GAUGE */
+.gauge-row{width:100%;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.gauge-label{font-size:0.75rem;color:var(--text-secondary);white-space:nowrap;min-width:80px}
+.gauge-track{flex:1;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.gauge-fill{height:100%;border-radius:3px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1)}
+.gauge-fill.reasoning{background:var(--accent)}
+.gauge-fill.suspicion{background:var(--red-alert)}
+.gauge-val{font-size:0.75rem;color:var(--text-secondary);min-width:36px;text-align:right}
+
+/* NOTIFICATION */
+#notif-wrap{position:fixed;top:68px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:300px}
+.notif-card{background:rgba(13,27,42,0.97);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto;box-shadow:var(--shadow);animation:notifSlide 0.3s ease forwards;transition:opacity 0.3s}
+@keyframes notifSlide{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.notif-card.fading{opacity:0}
+.notif-header{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.notif-title{font-size:0.72rem;font-weight:700}
+.notif-title.msg{color:var(--green-ok)}.notif-title.alert{color:var(--red-alert)}.notif-title.broadcast{color:var(--accent)}
+.notif-body{font-size:0.8rem;color:var(--text-secondary);line-height:1.5}
+
+/* MODAL */
+#modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(13,27,42,0.85);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+#modal-overlay.active{display:flex}
+.modal-card{background:var(--navy-light);border:1px solid var(--border-accent);border-radius:var(--r-lg);padding:28px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.6);animation:modalPop 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards}
+@keyframes modalPop{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+.modal-tag{font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.modal-title{font-size:1.05rem;font-weight:700;margin-bottom:14px}
+.modal-body{font-size:0.88rem;color:var(--text-secondary);line-height:1.8;margin-bottom:20px}
+.modal-body strong{color:var(--text-primary)}
+.modal-warning{font-size:0.78rem;color:var(--red-alert);margin-bottom:16px}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+
+/* CCTV */
+.cctv-card{width:100%;background:#080f18;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:16px}
+.cctv-header{padding:10px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)}
+.cctv-dot{width:8px;height:8px;border-radius:50%;background:var(--red-alert);animation:blink 1.5s step-end infinite}
+.cctv-label{font-size:0.72rem;letter-spacing:0.1em;color:var(--text-muted)}
+.cctv-time{font-size:0.72rem;color:var(--text-muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.cctv-screen{padding:20px;min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;font-family:monospace}
+.cctv-screen::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.05) 2px,rgba(0,0,0,0.05) 4px);pointer-events:none}
+.cctv-frame{width:100%;border:1px solid rgba(0,200,0,0.2);padding:16px;font-size:0.82rem;line-height:1.9;color:rgba(100,220,100,0.85)}
+.cctv-timestamp{color:rgba(100,220,100,0.4);font-size:0.72rem;margin-bottom:6px}
+
+/* SUSPECTS */
+.suspect-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-bottom:16px}
+.suspect-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:16px 12px;text-align:center;cursor:pointer;transition:all var(--transition);position:relative}
+.suspect-card:hover{border-color:var(--border-accent);transform:translateY(-2px)}
+.suspect-card.selected{border-color:var(--accent);box-shadow:0 0 20px var(--accent-glow)}
+.suspect-card.suspicious{border-color:rgba(232,64,64,0.4)}
+.suspect-avatar{width:52px;height:52px;border-radius:50%;background:var(--steel);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;border:2px solid var(--border);transition:border-color var(--transition)}
+.suspect-card.selected .suspect-avatar{border-color:var(--accent)}
+.suspect-name{font-size:0.85rem;font-weight:700;margin-bottom:3px}
+.suspect-role{font-size:0.72rem;color:var(--text-secondary)}
+.suspect-suspicion{position:absolute;top:8px;right:8px;font-size:0.65rem;padding:2px 6px;border-radius:8px}
+.suspicion-low{background:var(--green-dim);color:var(--green-ok)}
+.suspicion-mid{background:var(--accent-dim);color:var(--accent)}
+.suspicion-high{background:var(--red-dim);color:var(--red-alert)}
+
+/* MATCH */
+.expr-match-area{width:100%;margin-bottom:16px}
+.expr-cards{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.expr-card{padding:8px 14px;border-radius:20px;cursor:grab;border:1.5px solid var(--border-accent);background:var(--accent-dim);font-size:0.85rem;font-weight:600;color:var(--accent);transition:all var(--transition);user-select:none}
+.expr-card:hover{background:rgba(232,166,52,0.25);transform:scale(1.03)}
+.expr-card.used{opacity:0.35;cursor:not-allowed;border-style:dashed}
+.expr-card.selected-for-drop{box-shadow:0 0 10px var(--accent-glow);transform:scale(1.05)}
+.drop-zones{display:flex;flex-direction:column;gap:10px}
+.drop-zone{padding:12px 16px;border-radius:var(--r);border:1.5px dashed var(--border);background:rgba(255,255,255,0.02);display:flex;align-items:center;gap:12px;transition:all var(--transition);min-height:60px}
+.drop-zone.drag-over{border-color:var(--accent);background:var(--accent-dim)}
+.drop-zone.filled{border-style:solid;border-color:var(--green-ok);background:var(--green-dim)}
+.drop-zone.wrong-fill{border-style:solid;border-color:var(--red-alert);background:var(--red-dim)}
+.dz-label{font-size:0.82rem;color:var(--text-secondary);flex:1}
+.dz-slot{font-size:0.82rem;color:var(--text-muted);font-style:italic;white-space:nowrap}
+
+/* BROADCAST */
+.broadcast-bar{width:100%;padding:12px 16px;border-radius:var(--r);background:rgba(232,166,52,0.08);border:1px solid var(--border-accent);display:flex;align-items:center;gap:10px;margin-bottom:16px;animation:broadcastPulse 2s ease-in-out}
+@keyframes broadcastPulse{0%,100%{background:rgba(232,166,52,0.08)}50%{background:rgba(232,166,52,0.18)}}
+.broadcast-icon{font-size:1rem;color:var(--accent);flex-shrink:0}
+.broadcast-text{font-size:0.83rem;color:var(--text-secondary);line-height:1.5}
+.broadcast-text strong{color:var(--accent)}
+
+/* ENDING / RESULT */
+#screen-ending{min-height:100vh;justify-content:center;text-align:center}
+.ending-badge{font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;padding:5px 14px;border-radius:4px;display:inline-block;margin-bottom:16px}
+.ending-badge.true-end{background:rgba(232,166,52,0.15);color:var(--accent);border:1px solid var(--border-accent)}
+.ending-badge.good-end{background:var(--green-dim);color:var(--green-ok);border:1px solid rgba(58,223,138,0.3)}
+.ending-badge.bad-end{background:var(--red-dim);color:var(--red-alert);border:1px solid rgba(232,64,64,0.3)}
+.ending-badge.secret-end{background:rgba(120,80,255,0.15);color:#a07fff;border:1px solid rgba(120,80,255,0.3)}
+.ending-title{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800;line-height:1.2;margin-bottom:14px}
+.ending-desc{font-size:0.9rem;color:var(--text-secondary);line-height:1.8;max-width:460px;margin:0 auto 28px}
+.result-card{width:100%;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;margin-bottom:12px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+@media(min-width:480px){.result-grid{grid-template-columns:repeat(4,1fr)}}
+.result-stat{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
+.result-stat-val{font-size:1.6rem;font-weight:800;color:var(--accent);margin-bottom:4px}
+.result-stat-label{font-size:0.72rem;color:var(--text-muted)}
+.grade-display{text-align:center;padding:24px;background:linear-gradient(135deg,var(--accent-dim) 0%,transparent 60%);border:1px solid var(--border-accent);border-radius:var(--r-lg);margin-bottom:12px}
+.grade-text{font-size:1.8rem;font-weight:900;color:var(--accent);margin-bottom:6px}
+.grade-sub{font-size:0.82rem;color:var(--text-secondary)}
+.achievement-grid{display:flex;flex-wrap:wrap;gap:8px}
+.achievement-badge{padding:7px 12px;border-radius:20px;font-size:0.78rem;font-weight:600;border:1px solid var(--border-accent);background:var(--accent-dim);color:var(--accent);display:flex;align-items:center;gap:5px}
+.achievement-badge.locked{background:rgba(255,255,255,0.03);border-color:var(--border);color:var(--text-muted)}
+.expr-summary-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.expr-summary-item:last-child{border-bottom:none}
+.expr-word{font-size:0.9rem;font-weight:700;color:var(--accent);margin-bottom:3px}
+.expr-def{font-size:0.8rem;color:var(--text-secondary)}
+
+/* MEMO CARD */
+.memo-card{width:100%;background:#1a1508;border:1px solid rgba(200,160,60,0.3);border-radius:var(--r);padding:20px;margin-bottom:16px;font-family:monospace;position:relative}
+.memo-card::before{content:'📝 메모 쪽지';font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(200,160,60,0.5);display:block;margin-bottom:12px}
+.memo-text{font-size:0.88rem;color:rgba(220,200,140,0.9);line-height:2;white-space:pre-line}
+
+/* EFFECTS */
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-8px)}30%{transform:translateX(8px)}45%{transform:translateX(-6px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}90%{transform:translateX(3px)}}
+body.shake{animation:shake 0.5s ease}
+#dim-overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0);pointer-events:none;transition:background 1s}
+#dim-overlay.dim{background:rgba(0,0,0,0.6)}
+.sep{width:100%;height:1px;background:var(--border);margin:20px 0}
+.mt-12{margin-top:12px}.mt-16{margin-top:16px}
+.text-xs{font-size:0.72rem;color:var(--text-muted)}
+.text-sm{font-size:0.82rem}.text-secondary{color:var(--text-secondary)}
+.hidden{display:none!important}
+
+/* PROGRESS BAR SECTION */
+.scene-progress-label{font-size:0.7rem;color:var(--text-muted);margin-bottom:8px;letter-spacing:0.06em}
+
+@media(max-width:400px){.type-grid{grid-template-columns:1fr}.type-card{flex-direction:row;text-align:left;gap:12px}.type-icon{font-size:1.3rem}.suspect-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="bg-canvas"></div>
+<div id="dim-overlay"></div>
+
+<div id="hud">
+  <div id="hud-left">
+    <div id="hud-name">탐정: <span id="hud-name-text">—</span></div>
+    <div id="hud-type-badge">—</div>
+  </div>
+  <div id="hud-center"><div id="hud-progress"></div></div>
+  <div id="hud-right">
+    <span id="hint-counter">수첩 0회</span>
+    <button id="hint-btn" onclick="openHint()">📓 탐정 수첩</button>
+    <div id="timer-wrap">⏱ <span id="timer-text">15:00</span></div>
+  </div>
+</div>
+
+<div id="notif-wrap"></div>
+
+<div id="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-tag">📓 탐정 수첩 — 추리 방향</div>
+    <div class="modal-title" id="modal-title">힌트</div>
+    <div class="modal-body" id="modal-body">...</div>
+    <div class="modal-warning" id="modal-warning">⚠ 수첩 사용 시 최종 점수가 감소합니다.</div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeModal()">닫기</button>
+      <button class="btn-primary" onclick="useHint()">수첩 열기</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+<div id="screen-intro" class="screen active">
+  <div class="intro-inner">
+    <div class="case-stamp">CASE FILE #247 — 기밀</div>
+    <div class="intro-title">축제 USB의 비밀<br><em>관용표현 방탈출</em></div>
+    <div class="intro-sub">
+      학교 축제 영상이 담긴 USB가 사라졌다.<br>
+      내일 전교 발표회까지 찾지 못하면 모든 게 끝난다.<br>
+      관용표현을 추리 도구로 사용해 진실을 밝혀라.
+    </div>
+    <div class="input-group">
+      <div class="input-label">탐정 이름 입력</div>
+      <input type="text" class="text-input" id="name-input" placeholder="이름을 입력하세요" maxlength="8">
+    </div>
+    <div style="width:100%;max-width:480px;">
+      <div class="input-label" style="margin-bottom:10px;">탐정 유형 선택</div>
+      <div class="type-grid">
+        <div class="type-card" data-type="reasoning" onclick="selectType(this)">
+          <div class="type-icon">🧠</div><div class="type-name">추리형</div>
+          <div class="type-desc">힌트 패널티 감소<br>논리적 분석</div>
+        </div>
+        <div class="type-card" data-type="observer" onclick="selectType(this)">
+          <div class="type-icon">👁</div><div class="type-name">관찰형</div>
+          <div class="type-desc">단서 강조 효과<br>숨은 단서 탐지</div>
+        </div>
+        <div class="type-card" data-type="speed" onclick="selectType(this)">
+          <div class="type-icon">⚡</div><div class="type-name">스피드형</div>
+          <div class="type-desc">타이머 보너스<br>빠른 해결</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary" id="start-btn" disabled onclick="startGame()">사건 조사 시작</button>
+    <div class="text-xs">초등 6학년 대상 • 추리 교육 게임 • 관용표현 30+</div>
+  </div>
+</div>
+
+<div id="screen-briefing" class="screen">
+  <div class="brief-badge">긴급 사건 접수</div>
+  <div class="briefing-card">
+    <div class="briefing-title">📁 사건 개요</div>
+    <div class="briefing-body" id="brief-body">로딩 중...</div>
+  </div>
+  <div class="file-card"><div class="file-icon">🎬</div><div class="file-info"><div class="file-name">축제_최종편집본.mp4 → USB 분실</div><div class="file-desc">내일 전교 발표회 상영 예정 — 유일한 원본</div></div></div>
+  <div class="file-card"><div class="file-icon">📱</div><div class="file-info"><div class="file-name">단톡방_영상편집팀_오늘.txt</div><div class="file-desc">사건 발생 당일 대화 기록</div></div></div>
+  <div class="file-card"><div class="file-icon">📷</div><div class="file-info"><div class="file-name">CCTV_방송실_14시28분.mp4</div><div class="file-desc">USB 보관함 근처 수상한 움직임</div></div></div>
+  <div class="file-card"><div class="file-icon">📝</div><div class="file-info"><div class="file-name">방송실 책상 위 메모지</div><div class="file-desc">누군가 남긴 쪽지 — 관용표현 포함</div></div></div>
+  <div class="sep"></div>
+  <div class="text-sm text-secondary" style="margin-bottom:14px;">🔍 <strong id="brief-detective">탐정</strong>, 내일 발표회 전까지 USB를 찾아야 합니다.<br>방과 후 전교 방송 전까지가 시간 한계입니다.</div>
+  <button class="continue-btn primary" onclick="goToScene(0)">조사 시작 ▶</button>
+</div>
+
+<div id="screen-scene" class="screen"></div>
+<div id="screen-ending" class="screen"></div>
+<div id="screen-result" class="screen"></div>
+</div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  name:'', type:'', currentScene:0,
+  hintCount:0, correctCount:0, totalQuestions:0,
+  startTime:null, elapsedSeconds:0, timerInterval:null,
+  timeLimit:900, timeLeft:900,
+  reasoning:10,
+  suspicion:{junho:20, soyeon:35, dongmin:25},
+  choices:{}, foundHidden:false, secretClickCount:0,
+  solvedPuzzles:new Set(), achievements:[],
+  endingKey:'', endScore:0
+};
+
+/* ============================================================
+   관용표현 사전 (30개 이상)
+   ============================================================ */
+const EXPR_DICT = {
+  '귀가 얇다':'남의 말을 쉽게 믿거나 쉽게 영향을 받는다',
+  '입이 무겁다':'비밀이나 중요한 말을 잘 지키고 함부로 말하지 않는다',
+  '입이 가볍다':'비밀을 잘 못 지키거나 말이 많다',
+  '손이 빠르다':'일을 빠르게 처리하거나 행동이 재빠르다',
+  '발이 넓다':'아는 사람이 많거나 활동 범위가 넓다',
+  '눈이 높다':'기준이나 안목이 높아서 쉽게 만족하지 못한다',
+  '발이 묶이다':'어딘가에 얽매여 자유롭게 움직이지 못하는 상황',
+  '눈 가리고 아웅':'뻔히 보이는 것을 숨기려 하거나 모르면서 아는 척한다',
+  '발 벗고 나서다':'적극적으로 나서서 돕거나 행동한다',
+  '손을 끊다':'관계나 연락을 완전히 단절하다',
+  '입을 맞추다':'여러 사람이 서로 같은 말을 하도록 미리 약속하다',
+  '발등에 불이 떨어지다':'급하고 위급한 상황이 닥치다',
+  '눈에 불을 켜다':'매우 열심히 또는 눈에 띄게 집중해서 찾거나 살피다',
+  '귀를 의심하다':'너무 놀랍거나 믿기 어려워서 들은 것이 맞는지 확인하고 싶다',
+  '손이 크다':'씀씀이가 크거나 음식 등을 넉넉하게 준비한다',
+  '코가 높다':'잘난 체하거나 거만하다',
+  '어깨가 무겁다':'책임이나 부담감이 크다',
+  '가슴이 철렁하다':'갑자기 놀라거나 불안한 감정이 든다',
+  '간이 작다':'겁이 많거나 소심하다',
+  '간이 크다':'겁이 없거나 배짱이 두둑하다',
+  '머리를 맞대다':'여러 사람이 함께 의논하거나 협력하다',
+  '꼬리를 잡다':'감추고 있던 잘못이나 비밀을 알아내다',
+  '꼬리가 길다':'나쁜 짓이나 비밀이 오래 가면 결국 들키다',
+  '배가 아프다':'남이 잘 되는 것을 배 아파하거나 시기한다',
+  '발이 길다':'남보다 먼저 움직이거나 행동이 앞서다',
+  '눈썹이 휘다':'일이 많아 몹시 바쁘다',
+  '등을 떠밀다':'억지로 또는 강제로 어떤 일을 하게 만들다',
+  '목이 빠지도록':'몹시 기다리다',
+  '손에 땀을 쥐다':'몹시 긴장되거나 조마조마하다',
+  '얼굴이 두껍다':'부끄러운 줄 모르고 뻔뻔하다',
+  '입에 달고 살다':'어떤 말이나 음식을 항상 달고 다니다',
+  '하늘 높은 줄 모른다':'자신의 능력이나 상황을 모르고 무작정 잘난 척하다'
+};
+
+/* ============================================================
+   HINTS
+   ============================================================ */
+const HINTS = {
+  puzzle_1: { title:'준호의 행동 — 추리 방향', body:'준호는 처음에 안 한다고 했다가 친구 말 한마디에 바로 행동을 바꿨어요. <strong>남의 말에 쉽게 흔들리는 성격</strong>과 관련된 표현이에요. 귀와 관련된 신체 표현입니다.' },
+  puzzle_2: { title:'방송실 메모 — 추리 방향', body:'메모에 나온 표현은 <strong>적극적으로 행동에 나선다</strong>는 뜻이에요. 발을 벗고 무언가를 한다는 이미지를 떠올려 보세요.' },
+  puzzle_3: { title:'소연의 태도 — 추리 방향', body:'소연이는 평소에 비밀을 잘 못 지키기로 유명한데, 지금 이 상황에서는 아무 말도 안 하고 있어요. <strong>비밀을 못 지키는 것 vs 잘 지키는 것</strong>, 두 표현을 비교해 보세요.' },
+  puzzle_4: { title:'동민의 알리바이 — 추리 방향', body:'동민이는 엄청 바쁜 척했지만, 실제 행동을 보면 USB 보관함 근처를 지나갔어요. <strong>매우 바쁘다</strong>는 뜻의 표현을 생각해 보세요. 눈썹과 관련 있어요.' },
+  puzzle_5: { title:'입 맞추기 단서 — 추리 방향', body:'소연이와 동민이가 미리 같은 말을 하기로 약속한 것 같아요. <strong>여러 사람이 같은 말을 하도록 미리 약속한다</strong>는 뜻의 관용표현을 찾아보세요.' },
+  puzzle_6: { title:'준호의 의심 포인트 — 추리 방향', body:'준호는 처음에 범인인 척 행동했지만 실제로는 이용당한 거예요. <strong>겁이 없고 배짱이 두둑하다</strong>는 표현이 동민이에게 해당해요. 간(肝)과 관련된 표현입니다.' },
+  puzzle_7: { title:'긴급 상황 — 추리 방향', body:'내일 발표회까지 USB를 찾아야 한다는 상황이에요. <strong>급하고 위급한 상황이 닥쳤다</strong>는 뜻의 표현을 생각해 보세요. 발등과 불이 관련 있어요.' },
+  puzzle_8: { title:'꼬리 잡기 — 추리 방향', body:'범인의 행동에서 결정적 단서를 발견했어요. <strong>감추고 있던 잘못이나 비밀을 알아낸다</strong>는 표현을 찾아보세요.' },
+  match_puzzle: { title:'표현 매칭 — 추리 방향', body:'각 인물의 핵심 행동 패턴을 보세요. <strong>귀가 얇은 사람 / 입이 가벼운 사람 / 간이 큰 사람</strong> — 누가 누구에게 해당하는지 생각해 보세요.' }
+};
+
+/* ============================================================
+   ENDINGS
+   ============================================================ */
+const ENDINGS = {
+  true_end:{badge:'진실 엔딩',badgeClass:'good-end',title:'USB 회수 성공!',desc:'탁월한 추리력으로 동민이를 지목했습니다. 동민이는 발표회 영상에 본인이 실수하는 장면이 담겨 있어 삭제하려 했던 거예요. 소연이는 동민이와 입을 맞춘 공모자였습니다. USB는 동민이 가방 안에서 발견됐고, 내일 발표회는 무사히 열렸습니다.',score:100},
+  misunderstand_junho:{badge:'오해 엔딩',badgeClass:'bad-end',title:'잘못된 지목',desc:'준호를 범인으로 지목했지만 틀렸어요. 준호는 귀가 얇아서 동민이 말에 속아 USB 보관함 근처를 지나갔을 뿐이에요. 진짜 범인 동민이는 이미 USB를 숨겼습니다.',score:35},
+  misunderstand_soyeon:{badge:'공모자 엔딩',badgeClass:'bad-end',title:'공모자만 잡았다',desc:'소연이가 공범인 건 맞지만, 진짜 주도자는 동민이였어요. 동민이는 소연이를 내세워 자신은 뒤에 숨었습니다. USB는 결국 찾지 못했어요.',score:55},
+  timeout:{badge:'시간초과 엔딩',badgeClass:'bad-end',title:'방송 시작... 사건 미해결',desc:'전교 방송이 시작되고 모든 증거가 뒤섞였습니다. 내일 발표회는 USB 없이 진행될 위기예요. 관용표현 단서들을 좀 더 빨리 연결했다면 어땠을까요?',score:20},
+  secret_end:{badge:'완전 해결 ★',badgeClass:'secret-end',title:'모든 진실을 밝혔다',desc:'숨겨진 단서까지 모두 발견했습니다! 동민이가 소연이를 조종해 알리바이를 만들고, 준호를 이용해 자신의 동선을 숨겼다는 것까지 증명했어요. 관용표현 30개를 추리 도구로 활용한 전설적인 탐정입니다.',score:150}
+};
+
+/* ============================================================
+   SCENES ARRAY
+   ============================================================ */
+const SCENES = [
+  {id:'chat_classroom', render: renderScene_Chat},
+  {id:'puzzle_1',       render: renderPuzzle_1},
+  {id:'memo_room',      render: renderScene_Memo},
+  {id:'puzzle_2',       render: renderPuzzle_2},
+  {id:'cctv',           render: renderScene_CCTV},
+  {id:'puzzle_3',       render: renderPuzzle_3},
+  {id:'suspect_choice', render: renderScene_SuspectChoice},
+  {id:'puzzle_4',       render: renderPuzzle_4},
+  {id:'match_puzzle',   render: renderScene_Match},
+  {id:'puzzle_5',       render: renderPuzzle_5},
+  {id:'second_chat',    render: renderScene_SecondChat},
+  {id:'puzzle_6',       render: renderPuzzle_6},
+  {id:'locker_scene',   render: renderScene_Locker},
+  {id:'puzzle_7',       render: renderPuzzle_7},
+  {id:'confrontation',  render: renderScene_Confrontation},
+  {id:'puzzle_8',       render: renderPuzzle_8},
+  {id:'final',          render: renderScene_Final}
+];
+
+/* ============================================================
+   INTRO
+   ============================================================ */
+function selectType(el) {
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected'); state.type=el.dataset.type; checkStartReady();
+}
+document.getElementById('name-input').addEventListener('input',function(){state.name=this.value.trim();checkStartReady();});
+function checkStartReady(){document.getElementById('start-btn').disabled=!(state.name.length>=1&&state.type!=='');}
+
+function startGame(){
+  if(state.type==='speed') state.timeLimit=1080;
+  state.timeLeft=state.timeLimit; state.startTime=Date.now();
+  showScreen('briefing');
+  document.getElementById('hud').classList.add('active');
+  document.getElementById('hud-name-text').textContent=state.name;
+  const tn={reasoning:'추리형',observer:'관찰형',speed:'스피드형'};
+  const ic={reasoning:'🧠',observer:'👁',speed:'⚡'};
+  document.getElementById('hud-type-badge').textContent=ic[state.type]+' '+tn[state.type];
+  document.getElementById('brief-body').innerHTML=`
+    오늘 오후 2시 28분, <strong>방송실 USB 보관함</strong>에서 축제 영상 USB가 사라졌습니다.<br><br>
+    이 USB에는 6학년 2반이 3주 동안 만든 <strong>학교 축제 최종 영상</strong>이 담겨 있으며,
+    내일 오전 전교 발표회에서 상영될 예정이었습니다. <strong>백업 파일은 없습니다.</strong><br><br>
+    용의자는 총 3명:<br><br>
+    • <strong>준호</strong> — 쉬는 시간에 방송실 복도에 있었음<br>
+    • <strong>소연</strong> — 방송실 문 근처에서 목격됨<br>
+    • <strong>동민</strong> — 영상에 본인 실수 장면 포함, 삭제 요청 거부당함<br><br>
+    <span style="color:var(--red-alert);font-weight:600;">⚠ 방과 후 전교 방송 전까지 USB를 찾지 못하면 발표회는 취소됩니다.</span>
+  `;
+  document.getElementById('brief-detective').textContent=state.name+' 탐정';
+  startTimer(); buildProgress();
+  setTimeout(()=>showNotif('msg','📱 단톡 알림','소연: "나 방송실 근처도 안 갔어"'),2500);
+  setTimeout(()=>showNotif('alert','⚠️ 긴급','동민: "내 장면 꼭 잘라줘야 해"'),5000);
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function goToScene(idx){
+  if(idx>=SCENES.length){resolveEnding();return;}
+  state.currentScene=idx; updateProgress();
+  const el=document.getElementById('screen-scene');
+  el.innerHTML=''; SCENES[idx].render(el);
+  showScreen('scene'); window.scrollTo(0,0);
+}
+function nextScene(){goToScene(state.currentScene+1);}
+
+/* ============================================================
+   SCENE RENDERERS
+   ============================================================ */
+
+/* SCENE 0: 단톡방 */
+function renderScene_Chat(el){
+  el.innerHTML=`
+    ${sh('영상편집팀 단톡방','사건 당일 오후 2시 — 대화 기록')}
+    ${bb('📢 전교 방송까지 <strong>남은 시간을 확인하세요</strong> — USB를 찾아야 합니다')}
+    <div class="chat-window">
+      <div class="chat-header">
+        <div class="chat-avatar">🎬</div>
+        <div class="chat-name">6-2 영상편집팀🎥</div>
+        <div class="chat-status">14:15</div>
+      </div>
+      <div class="chat-body">
+        ${cm('동민','동','오늘 최종 편집 끝났지? USB 어디 있어','14:10')}
+        ${cm('소연','소','방송실 보관함에 넣어놨어. 비번은 원래대로','14:11')}
+        ${cm('동민','동','나 나오는 장면 삭제해줘. 진짜 창피해 죽겠어','14:12')}
+        ${cm('준호','준','ㅋㅋㅋ 그 장면 레전드인데 왜 지워ㅋㅋ','14:13')}
+        ${cm('소연','소','선생님이 편집 끝냈으니까 못 바꿔. 미안','14:14')}
+        ${cm('동민','동','...','14:14')}
+        ${cm('소연','소','나 방송실 근처도 안 갔어. 오해하지 마','14:38')}
+        ${cm('준호','준','어? 방금 복도에서 봤는데?','14:39')}
+        ${cm('소연','소','(읽음)','14:40')}
+      </div>
+    </div>
+    <div class="evidence-board">
+      <div class="evidence-board-title">단서 항목</div>
+      <div class="evidence-items">
+        ${ei('🎬','동민의 삭제 요청','영상에 본인 실수 장면 — 지울 이유가 있다','new',()=>{ boostSuspicion('dongmin',10); showNotif('alert','🎬 동기 발견','동민: 자신의 장면 삭제 요청이 거부됨 → USB를 직접 없애려?'); })}
+        ${ei('📍','소연의 모순','방송실 안 갔다고 했는데 복도에서 목격됨','new',()=>{ boostSuspicion('soyeon',12); showNotif('alert','📍 알리바이 불일치','소연: "안 갔어" vs 준호: "방금 봤는데?" → 모순!'); })}
+        ${ei('🔑','USB 보관함 번호','소연이 비번을 알고 있음','new',()=>showNotif('msg','🔑 중요 단서','소연은 보관함 비번을 알고 있다. 번호를 누구에게 알려줬을까?'))}
+        ${ei('👁','숨겨진 단서','단톡방 대화를 아주 자세히 다시 보면...','hidden',()=>checkHiddenClue())}
+      </div>
+    </div>
+    ${gr('🧠 추리 게이지','g-reason','reasoning',state.reasoning,'%')}
+    <button class="continue-btn primary" onclick="nextScene()">단서 분석 →</button>
+  `;
+}
+
+/* PUZZLE 1 — 귀가 얇다 (정답: 2번) */
+function renderPuzzle_1(el){
+  state.totalQuestions++;
+  el.innerHTML=`
+    ${sh('단서 분석실','단서 #1 — 준호의 행동 해석')}
+    <div class="puzzle-card">
+      <div class="puzzle-tag">관용표현 추리 #1</div>
+      <div class="puzzle-scene">
+        준호는 평소 "나는 절대 쓸데없는 일에 끼지 않는다"고 입버릇처럼 말했다.<br>
+        그런데 동민이가 "방송실 복도 쪽에 신기한 거 있더라, 한번 가봐"라고 한마디 하자,<br>
+        <strong>준호는 5초도 고민하지 않고 복도로 뛰어나갔다.</strong><br>
+        결국 준호는 CCTV에 찍히고, 자신도 모르게 알리바이를 제공해버렸다.
+      </div>
+      <div class="puzzle-question">🕵️ 이 상황에서 준호에게 가장 어울리는 관용표현은?<br>
+        <span style="font-size:0.78rem;color:var(--text-muted);">— 선택한 표현이 사건 해석에 연결됩니다 —</span>
+      </div>
+      <div class="choices" id="c-1">
+        ${cb(0,'손이 빠르다')}
+        ${cb(1,'발이 넓다')}
+        ${cb(2,'귀가 얇다')}
+        ${cb(3,'눈이 높다')}
+      </div>
+      <div class="answer-feedback" id="f-1"></div>
+    </div>
+  `;
+  sp('c-1','f-1',2,'puzzle_1',[
+    {ok:false,text:'손이 빠르다는 일을 빠르게 처리한다는 뜻이에요. 빠르긴 했지만, 핵심은 <em>왜</em> 움직였냐는 거예요.'},
+    {ok:false,text:'발이 넓다는 아는 사람이 많다는 뜻이에요. 준호의 이 행동과는 관계가 없어요.'},
+    {ok:true, text:`정확합니다, ${state.name} 탐정! <strong>귀가 얇다</strong>는 남의 말에 쉽게 영향을 받는다는 뜻이에요.<br><br>🔍 <strong>사건 연결:</strong> 동민이는 귀가 얇은 준호를 이용해 복도에 나오게 만들었어요. 준호는 피해자입니다.`},
+    {ok:false,text:'눈이 높다는 기준이 까다롭다는 의미예요. 준호의 행동과는 맞지 않아요.'}
+  ]);
+}
+
+/* SCENE 2: 방송실 메모 */
+function renderScene_Memo(el){
+  el.innerHTML=`
+    ${sh('방송실 현장','방송실 책상 위 발견된 메모지')}
+    <div class="memo-card">
+      <div class="memo-text">"소연아, 이거 나 대신 좀 맡아줘.
+네가 발 벗고 나서줘야 해.
+나는 절대 못 하겠어. 부탁해.
+                     — 동민"</div>
+    </div>
+    <div class="briefing-card">
+      <div class="briefing-title">🔍 메모 분석</div>
+      <div class="briefing-body">
+        동민이가 소연에게 직접 무언가를 부탁했다는 증거입니다.<br>
+        <strong>"발 벗고 나서줘야 해"</strong> — 이 표현이 핵심 단서입니다.<br><br>
+        소연이는 이 메모를 받은 후 어떤 행동을 했을까요?
+      </div>
+    </div>
+    <div class="evidence-board">
+      <div class="evidence-board-title">추가 발견 단서</div>
+      <div class="evidence-items">
+        ${ei('🖊','메모 필체 분석','동민이 글씨체와 일치 — 필적 감정 완료','new',()=>{ boostSuspicion('dongmin',8); showNotif('msg','🖊 필체 일치','동민이 글씨체와 메모 필체가 일치합니다'); })}
+        ${ei('⏰','메모 작성 시각','교실 CCTV 타임스탬프와 비교 가능','new',()=>showNotif('alert','⏰ 시각 분석','메모 작성 추정 시각: 14:05 — USB 분실 23분 전'))}
+      </div>
+    </div>
+    <button class="continue-btn primary" onclick="nextScene()">메모 속 표현 분석 →</button>
+  `;
+}
+
+/* PUZZLE 2 — 발 벗고 나서다 (정답: 3번) */
+function renderPuzzle_2(el){
+  state.totalQuestions++;
+  el.innerHTML=`
+    ${sh('단서 분석실','단서 #2 — 메모 속 관용표현')}
+    <div class="puzzle-card">
+      <div class="puzzle-tag">관용표현 추리 #2</div>
+      <div class="puzzle-scene">
+        동민이가 소연에게 보낸 메모에는 이런 말이 있었다:<br><br>
+        <strong>"네가 발 벗고 나서줘야 해."</strong><br><br>
+        소연이는 이 말을 듣고 실제로 방송실 보관함 비번을 알려주고,<br>
+        동민이가 혼자 움직일 수 있도록 길을 열어줬다.
+      </div>
+      <div class="puzzle-question">🕵️ "발 벗고 나서다"가 뜻하는 것은?</div>
+      <div class="choices" id="c-2">
+        ${cb(0,'맨발로 뛰어다니며 증거를 없앤다')}
+        ${cb(1,'자기 신발을 누군가에게 빌려준다')}
+        ${cb(2,'무서워서 도망친다')}
+        ${cb(3,'적극적으로 나서서 도움을 준다')}
+      </div>
+      <div class="answer-feedback" id="f-2"></div>
+    </div>
+  `;
+  sp('c-2','f-2',3,'puzzle_2',[
+    {ok:false,text:'"발 벗다"는 실제로 신발을 벗는다는 뜻이 아니에요. 비유적인 표현입니다.'},
+    {ok:false,text:'신발을 빌려준다는 뜻이 아니에요. 이 표현은 행동 자세와 관련 있어요.'},
+    {ok:false,text:'도망치는 것과는 반대예요. 오히려 앞으로 나아가는 행동이에요.'},
+    {ok:true,text:`맞습니다! <strong>발 벗고 나서다</strong>는 적극적으로 나서서 돕는다는 뜻이에요.<br><br>🔍 <strong>사건 연결:</strong> 동민이는 소연에게 "적극적으로 도와달라"고 부탁했어요. 소연이 공범인 증거입니다.`}
+  ]);
+}
+
+/* SCENE 4: CCTV */
+function renderScene_CCTV(el){
+  el.innerHTML=`
+    ${sh('CCTV 열람실','방송실 CCTV 14:28 — 복도 B구역')}
+    <div class="cctv-card">
+      <div class="cctv-header">
+        <div class="cctv-dot"></div>
+        <div class="cctv-label">CAM-03 방송실 복도</div>
+        <div class="cctv-time" id="cctv-time">14:28:00</div>
+      </div>
+      <div class="cctv-screen">
+        <div class="cctv-frame">
+          <div class="cctv-timestamp">[14:28:00] 방송실 복도 감지</div>
+          [14:28:03] 인물 A(소형/남성 추정) — 방송실 방향 접근<br>
+          [14:28:17] 인물 A — 복도 좌우 확인, 정지<br>
+          [14:28:29] 인물 A — USB 보관함 접근, 번호 입력<br>
+          [14:28:41] 인물 A — 보관함 열림, USB 꺼냄<br>
+          [14:28:52] 인물 A — 가방에 넣고 빠르게 이동<br>
+          [14:29:10] 인물 B(소형/여성 추정) — 복도 끝에서 주시<br>
+          [14:29:18] 인물 A·B — 각각 반대 방향으로 이동
+        </div>
+      </div>
+    </div>
+    <div class="evidence-board">
+      <div class="evidence-board-title">CCTV 분석</div>
+      <div class="evidence-items">
+        ${ei('👥','인물 A 체형','키 약 155cm, 남학생 추정 — 동민 해당 시간 위치 미확인','new',()=>{ boostSuspicion('dongmin',15); showNotif('alert','👥 체형 일치','동민이 키/체형과 인물 A 일치 — 2시 28분 알리바이 없음'); })}
+        ${ei('👁','인물 B 역할','망을 보는 듯한 위치 — 소연이 해당 시간 목격됨','new',()=>{ boostSuspicion('soyeon',10); showNotif('alert','👁 공범 의심','인물 B — 망보기 역할? 소연 알리바이 불일치'); })}
+        ${ei('🔢','번호 입력 방식','머뭇거림 없이 바로 입력 → 번호를 미리 알고 있었다','new',()=>showNotif('msg','🔢 핵심 단서','보관함 번호를 검색하거나 물어보지 않고 바로 입력 → 소연에게 미리 받은 것'))}
+      </div>
+    </div>
+    <div class="broadcast-bar">
+      <div class="broadcast-icon">📢</div>
+      <div class="broadcast-text"><strong>학교 방송:</strong> "오늘 방과 후 전교 회의가 있습니다. 잠시 후 안내 방송이..."</div>
+    </div>
+    <button class="continue-btn primary" onclick="nextScene()">용의자 심리 분석 →</button>
+  `;
+  let t=new Date('2025-01-01T14:28:00');
+  const tick=setInterval(()=>{
+    t=new Date(t.getTime()+800);
+    const te=document.getElementById('cctv-time');
+    if(te) te.textContent=t.toTimeString().slice(0,8); else clearInterval(tick);
+  },400);
+}
+
+/* PUZZLE 3 — 입이 가볍다 vs 입이 무겁다 (정답: 1번) */
+function renderPuzzle_3(el){
+  state.totalQuestions++;
+  el.innerHTML=`
+    ${sh('단서 분석실','단서 #3 — 소연이의 태도 분석')}
+    <div class="puzzle-card">
+      <div class="puzzle-tag">관용표현 추리 #3</div>
+      <div class="puzzle-scene">
+        소연이는 평소에 친구들 사이에서 비밀이 거의 없기로 유명했다.<br>
+        누가 누구를 좋아한다더라, 선생님이 뭐라고 했다더라 —<br>
+        <strong>작은 비밀도 하루 만에 반 전체에 퍼지곤 했다.</strong><br><br>
+        그런데 이번 USB 사건에서는 아무 말도 하지 않고, 질문에도 침묵만 지키고 있다.
+      </div>
+      <div class="puzzle-question">🕵️ 소연이의 평소 성격과 지금 행동 — 어떤 표현의 조합이 맞나요?</div>
+      <div class="choices" id="c-3">
+        ${cb(0,'평소엔 입이 가볍다 → 지금은 입이 무거운 척한다')}
+        ${cb(1,'평소엔 귀가 얇다 → 지금은 귀가 두꺼워졌다')}
+        ${cb(2,'평소엔 손이 크다 → 지금은 손을 끊었다')}
+        ${cb(3,'평소엔 발이 넓다 → 지금은 발이 묶였다')}
+      </div>
+      <div class="answer-feedback" id="f-3"></div>
+    </div>
+    <div class="gauge-row">
+      <div class="gauge-label">👧 소연 의심도</div>
+      <div class="gauge-track"><div class="gauge-fill suspicion" id="g-soy" style="width:${state.suspicion.soyeon}%"></div></div>
+      <div class="gauge-val">${state.suspicion.soyeon}%</div>
+    </div>
+  `;
+  sp('c-3','f-3',0,'puzzle_3',[
+    {ok:true,text:`정확합니다! <strong>입이 가볍다</strong>(비밀을 못 지킴) vs <strong>입이 무겁다</strong>(비밀을 잘 지킴).<br><br>🔍 <strong>사건 연결:</strong> 소연이는 평소 입이 가벼웠는데, 이번에만 유독 입이 무겁다. 숨길 게 있다는 강력한 증거입니다.`},
+    {ok:false,text:'"귀가 두껍다"는 관용표현이 아니에요. 그리고 소연이는 귀가 아니라 말하는 방식(입)의 변화가 핵심이에요.'},
+    {ok:false,text:'손이 크다는 씀씀이와 관련 있어요. 지금 상황과는 거리가 있어요.'},
+    {ok:false,text:'발이 묶이다는 자유롭게 못 움직이는 상황이에요. 소연이 말하는 패턴 변화에 집중하세요.'}
+  ]);
+}
+
+/* SCENE 6: 용의자 면담 */
+function renderScene_SuspectChoice(el){
+  const sj=state.suspicion.junho, ss=state.suspicion.soyeon, sd=state.suspicion.dongmin;
+  el.innerHTML=`
+    ${sh('면담실','용의자 면담 — 한 명 선택')}
+    <div class="briefing-card" style="margin-bottom:14px;">
+      <div class="briefing-title">⚠️ 탐정의 선택</div>
+      <div class="briefing-body"><strong>${state.name} 탐정</strong>, 지금까지 단서를 바탕으로 먼저 면담할 용의자를 선택하세요. 이 선택이 이후 단서 공개 순서에 영향을 줍니다.</div>
+    </div>
+    <div class="suspect-grid">
+      <div class="suspect-card ${sj>=50?'suspicious':''}" onclick="selectSuspect(this,'junho')">
+        <div class="suspect-avatar">🧑</div>
+        <div class="suspect-name">준호</div><div class="suspect-role">영상편집팀</div>
+        <div class="suspect-suspicion ${sc(sj)}">의심 ${sj}%</div>
+      </div>
+      <div class="suspect-card ${ss>=50?'suspicious':''}" onclick="selectSuspect(this,'soyeon')">
+        <div class="suspect-avatar">👧</div>
+        <div class="suspect-name">소연</div><div class="suspect-role">영상편집팀</div>
+        <div class="suspect-suspicion ${sc(ss)}">의심 ${ss}%</div>
+      </div>
+      <div class="suspect-card ${sd>=50?'suspicious':''}" onclick="selectSuspect(this,'dongmin')">
+        <div class="suspect-avatar">😤</div>
+        <div class="suspect-name">동민</div><div class="suspect-role">영상편집팀</div>
+        <div class="suspect-suspicion ${sc(sd)}">의심 ${sd}%</div>
+      </div>
+    </div>
+    <div class="puzzle-card hidden" id="suspect-dialogue"></div>
+    <button class="continue-btn primary hidden" id="suspect-next-btn" onclick="nextScene()">계속 조사 →</button>
+  `;
+}
+
+function selectSuspect(card,who){
+  document.querySelectorAll('.suspect-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected'); state.choices.suspect=who;
+  const dlg={
+    junho:{q:`"${state.name} 탐정: 준호야, 그날 복도에 왜 나갔어?"`,a:`"준호: 동민이가 복도에 신기한 거 있다고 해서 나갔는데... 근데 아무것도 없었어. 내가 속은 거야?"`},
+    soyeon:{q:`"${state.name} 탐정: 소연아, 동민이한테 메모 받은 거 맞지?"`,a:`"소연: (눈을 피하며) ...메모? 그게 무슨 메모... 모르는 소리 하지 마."`},
+    dongmin:{q:`"${state.name} 탐정: 동민아, 그날 2시 28분에 어디 있었어?"`,a:`"동민: 나? 교실에서 계속 공부하고 있었는데. 나는 아무것도 몰라. 괜히 나한테 의심하지 마."`}
+  };
+  const d=dlg[who];
+  const dEl=document.getElementById('suspect-dialogue');
+  dEl.classList.remove('hidden');
+  dEl.innerHTML=`
+    <div class="puzzle-tag">면담 기록</div>
+    <div class="puzzle-scene" style="font-style:italic;">${d.q}<br><br>${d.a}</div>
+    <div class="answer-feedback correct" style="display:block;">🔍 이 발언을 바탕으로 추가 분석을 진행하세요.</div>
+  `;
+  document.getElementById('suspect-next-btn').classList.remove('hidden');
+  if(who==='dongmin'){triggerShake();showNotif('alert','🚨 반응 이상','동민이 말을 끊으며 먼저 방어적으로 대응');}
+  if(who==='junho'){showNotif('msg','💡 발견','준호가 동민에게 속았다고 말함 → 준호는 피해자');}
+}
+function sc(v){return v<30?'suspicion-low':v<60?'suspicion-mid':'suspicion-high';}
+
+/* PUZZLE 4 — 눈썹이 휘다 (정답: 2번) */
+function renderPuzzle_4(el){
+  state.totalQuestions++;
+  el.innerHTML=`
+    ${sh('단서 분석실','단서 #4 — 동민의 알리바이 검증')}
+    <div class="puzzle-card">
+      <div class="puzzle-tag">관용표현 추리 #4</div>
+      <div class="puzzle-scene">
+        동민이는 면담에서 "교실에서 계속 공부하고 있었다"고 했다.<br>
+        실제로 같은 반 친구들에게 물어보니, 동민이는 그날 오후 내내<br>
+        <strong>"나 오늘 너무 바빠서 눈썹이 휠 것 같아"</strong>라며 돌아다녔다고 한다.<br><br>
+        그런데 CCTV에는 2시 28분에 방송실 복도에 있었다.
+      </div>
+      <div class="puzzle-question">🕵️ "눈썹이 휘다"는 무슨 뜻일까요?</div>
+      <div class="choices" id="c-4">
+        ${cb(0,'눈썹이 실제로 구부러질 만큼 놀랐다')}
+        ${cb(1,'화가 너무 많이 났다')}
+        ${cb(2,'몹시 바빠서 정신이 없다')}
+        ${cb(3,'졸려서 눈이 감긴다')}
+      </div>
+      <div class="answer-feedback" id="f-4"></div>
+    </div>
+    <div class="gauge-row">
+      <div class="gauge-label">😤 동민 의심도</div>
+      <div class="gauge-track"><div class="gauge-fill suspicion" id="g-dong" style="width:${state.suspicion.dongmin}%"></div></div>
+      <div class="gauge-val">${state.suspicion.dongmin}%</div>
+    </div>
+  `;
+  sp('c-4','f-4',2,'puzzle_4',[
+    {ok:false,text:'"눈썹이 휘다"는 놀람이 아니에요. 업무량이나 상황과 관련이 있어요.'},
+    {ok:false,text:'화남과는 관계가 없어요. 바쁨의 정도를 표현하는 말이에요.'},
+    {ok:true,text:`맞습니다! <strong>눈썹이 휘다</strong>는 일이 너무 많아 몹시 바쁘다는 뜻이에요.<br><br>🔍 <strong>사건 연결:</strong> 동민이는 바쁜 척했지만 CCTV에 찍혔어요. <strong>알리바이가 거짓</strong>임이 드러났습니다.`},
+    {ok:false,text:'졸림과는 관계없어요. 바쁜 정도를 과장해서 표현하는 말이에요.'}
+  ]);
+}
+
+/* SCENE 8: 표현 매칭 */
+function renderScene_Match(el){
+  state.totalQuestions++;
+  const exprs=['귀가 얇다','입이 가볍다','간이 크다'];
+  el.innerHTML=`
+    ${sh('증거 분석대','관용표현 증거 연결 — 인물 매칭')}
+    <div class="briefing-card">
+      <div class="briefing-title">🗂️ 드래그 or 터치로 연결</div>
+      <div class="briefing-body">관용표현 카드를 해당 인물에게 연결하세요. 각 표현이 사건에서 어떻게 작동하는지 확인됩니다.</div>
+    </div>
+    <div class="expr-match-area">
+      <div class="expr-cards" id="expr-cards">
+        ${exprs.map((e,i)=>`<div class="expr-card" draggable="true" data-expr="${e}" id="ec-${i}" ondragstart="startDrag(this)" ontouchstart="touchStart(this)" ontouchend="touchEnd(event,this)" onclick="cardClick(this)">${e}</div>`).join('')}
+      </div>
+      <div class="drop-zones">
+        ${dz('dz-junho','🧑 준호','남의 말을 쉽게 믿고 이용당했다','귀가 얇다')}
+        ${dz('dz-soyeon','👧 소연','평소에 비밀을 잘 못 지킨다','입이 가볍다')}
+        ${dz('dz-dongmin','😤 동민','겁 없이 담대하게 범행을 실행했다','간이 크다')}
+      </div>
+    </div>
+    <div class="answer-feedback" id="match-feedback"></div>
+    <button class="continue-btn primary hidden" id="match-next-btn" onclick="nextScene()">다음 단서 →</button>
+  `;
+  setupDragDrop();
+}
+
+/* PUZZLE 5 — 입을 맞추다 (정답: 0번) */
+function renderPuzzle_5(el){
+  state.totalQuestions++;
+  el.innerHTML=`
+    ${sh('단서 분석실','단서 #5 — 소연과 동민의 공모 증거')}
+    <div class="puzzle-card">
+      <div class="puzzle-tag">관용표현 추리 #5</div>
+      <div class="puzzle-scene">
+        소연이와 동민이에게 각각 따로 "그날 방송실 복도에서 누굴 봤어?"라고 물었더니,<br>
+        둘 다 <strong>똑같이 "아무도 없었어"</strong>라고 대답했다.<br><br>
+        심지어 문장 구조까지 거의 같았다. 마치 미리 약속한 것처럼.
+      </div>
+      <div class="puzzle-question">🕵️ 이 상황을 설명하는 관용표현은?</div>
+      <div class="choices" id="c-5">
+        ${cb(0,'입을 맞추다')}
+        ${cb(1,'귀를 의심하다')}
+        ${cb(2,'눈에 불을 켜다')}
+        ${cb(3,'발이 길다')}
+      </div>
+      <div class="answer-feedback" id="f-5"></div>
+    </div>
+  `;
+  sp('c-5','f-5',0,'puzzle_5',[
+    {ok:true,text:`정확합니다! <strong>입을 맞추다</strong>는 여러 사람이 같은 말을 하도록 미리 약속한다는 뜻이에요.<br><br>🔍 <strong>사건 연결:</strong> 소연과 동민은 이미 <strong>알리바이를 미리 맞춰뒀습니다.</strong> 계획적인 공모예요.`},
+    {ok:false,text:'귀를 의심하다는 믿기 어려운 말을 들었을 때 쓰는 표현이에요.'},
+    {ok:false,text:'눈에 불을 켜다는 열심히 찾거나 집중한다는 뜻이에요.'},
+    {ok:false,text:'발이 길다는 남보다 먼저 행동한다는 뜻이에요.'}
+  ]);
+}
+
+/* SCENE 10: 두 번째 단톡방 */
+function renderScene_SecondChat(el){
+  el.innerHTML=`
+    ${sh('영상편집팀 단톡방 2','사건 당일 오후 3시 — 후속 대화')}
+    <div class="chat-window">
+      <div class="chat-header">
+        <div class="chat-avatar">🎬</div>
+        <div class="chat-name">6-2 영상편집팀🎥</div>
+        <div class="chat-status">15:02</div>
+      </div>
+      <div class="chat-body">
+        ${cm('준호','준','야 USB 없어졌다는 게 사실이야?? 선생님이 난리남','14:55')}
+        ${cm('동민','동','나도 방금 들었어. 누가 그랬대?','14:56')}
+        ${cm('소연','소','몰라. 나는 아무것도 모르는데','14:57')}
+        ${cm('준호','준','근데 동민아 넌 그날 내가 복도 나간 거 어떻게 알았어? 내가 말 안 했는데','15:00')}
+        ${cm('동민','동','어... 그냥 본 것 같은데? 잘 모르겠어','15:01')}
+        ${cm('준호','준','???','15:01')}
+        ${cm('동민','동','(읽음)','15:02')}
+      </div>
+    </div>
+    <div class="briefing-card">
+      <div class="briefing-title">💡 핵심 모순 발견</div>
+      <div class="briefing-body">
+        동민이는 "교실에 있었다"고 했는데,<br>
+        준호가 복도에 나간 것을 알고 있었어요.<br>
+        <strong>교실에 있었다면 어떻게 알 수 있었을까요?</strong><br><br>
+        동민이는 직접 복도에서 봤기 때문에 알고 있던 거예요.
+      </div>
+    </div>
+    <div class="evidence-board">
+      <div class="evidence-board-title">추가 분석</div>
+      <div class="evidence-items">
+        ${ei('💬','동민의 실수','교실에 있었다면서 복도 상황을 알고 있다','new',()=>{ boostSuspicion('dongmin',15); boostReasoning(12); showNotif('alert','💬 결정적 모순','동민: "교실에 있었다" vs "복도 상황 알고 있음" — 말이 안 맞아요!'); })}
+        ${ei('🧩','가슴이 철렁','이 상황에서 준호가 느낀 감정을 표현한다면?','new',()=>showNotif('msg','🧩 감정 표현','가슴이 철렁하다 — 갑자기 놀라거나 불안한 감정. 준호가 속았다는 걸 깨달은 순간.'))}
+      </div>
+    </div>
+    <button class="continue-btn primary" onclick="nextScene()">계속 추리 →</button>
+  `;
+}
+
+/* PUZZLE 6 — 간이 크다 (정답: 3번) */
+function renderPuzzle_6(el){
+  state.totalQuestions++;
+  el.innerHTML=`
+    ${sh('단서 분석실','단서 #6 — 동민의 담대함 분석')}
+    <div class="puzzle-card">
+      <div class="puzzle-tag">관용표현 추리 #6</div>
+      <div class="puzzle-scene">
+        동민이는 선생님이 허가한 영상을 몰래 가져가고,<br>
+        공범을 만들고, 피해자까지 이용하는 치밀한 계획을 세웠다.<br><br>
+        반 친구들은 "동민이가 어떻게 저런 걸 할 수 있지?"라며 놀라워했다.<br>
+        <strong>동민이는 겁도 없이 태연하게 행동했다.</strong>
+      </div>
+      <div class="puzzle-question">🕵️ 동민이의 이런 성격을 표현하는 관용표현은?</div>
+      <div class="choices" id="c-6">
+        ${cb(0,'머리를 맞대다')}
+        ${cb(1,'발등에 불이 떨어지다')}
+        ${cb(2,'배가 아프다')}
+        ${cb(3,'간이 크다')}
+      </div>
+      <div class="answer-feedback" id="f-6"></div>
+    </div>
+  `;
+  sp('c-6','f-6',3,'puzzle_6',[
+    {ok:false,text:'머리를 맞대다는 함께 협력한다는 뜻이에요. 동민이 성격보다는 행동 방식이에요.'},
+    {ok:false,text:'발등에 불이 떨어지다는 급한 상황이 닥쳤다는 뜻이에요.'},
+    {ok:false,text:'배가 아프다는 남이 잘 되는 걸 시기한다는 뜻이에요.'},
+    {ok:true,text:`맞습니다! <strong>간이 크다</strong>는 겁이 없거나 배짱이 두둑하다는 뜻이에요.<br><br>🔍 <strong>사건 연결:</strong> 동민이는 간이 커서 이런 계획을 실행에 옮겼어요. 반면 준호는 <strong>간이 작아서</strong> 속아 넘어간 셈이에요.`}
+  ]);
+}
+
+/* SCENE 12: 사물함/가방 조사 */
+function renderScene_Locker(el){
+  el.innerHTML=`
+    ${sh('교실 현장','동민이 가방 주변 조사')}
+    <div class="briefing-card">
+      <div class="briefing-title">🔍 현장 재조사</div>
+      <div class="briefing-body">
+        모든 단서가 동민을 가리키고 있어요.<br>
+        그런데 <strong>USB를 실제로 찾아야</strong> 사건이 완결됩니다.<br><br>
+        동민이 가방을 조사하려면 결정적 증거가 있어야 해요.<br>
+        <span style="color:var(--red-alert);">⚠ 발등에 불이 떨어졌습니다 — 시간이 얼마 없어요.</span>
+      </div>
+    </div>
+    <div class="evidence-board">
+      <div class="evidence-board-title">조사 가능 항목</div>
+      <div class="evidence-items">
+        ${ei('🎒','동민 가방 안쪽 주머니','USB와 같은 크기의 이물질 감지','new',()=>{ boostReasoning(15); boostSuspicion('dongmin',20); showNotif('alert','🎒 발견!','가방 안쪽 주머니에 USB 크기의 물체가 있습니다 — 개봉은 증거 확보 후'); })}
+        ${ei('📋','동민 자리 메모','수업 중 적은 것처럼 보이지만...','new',()=>showNotif('msg','📋 메모 발견','"영상 14:23~14:31 삭제하면 됨" — 삭제하려 했던 시간대가 적혀있다!'))}
+        ${ei('🗓','당일 수업 일지','담임 선생님 기록 — 동민 2시 25분 화장실 허가','new',()=>{ boostSuspicion('dongmin',10); showNotif('alert','🗓 알리바이 붕괴','담임 선생님 기록: 동민 14:25 화장실 허가 → 실제 화장실은 다른 방향. CCTV 경로와 일치!'); })}
+        ${ei('👁','숨겨진 단서 2','동민 메모지 뒷면을 자세히...','hidden',()=>checkHiddenClue2())}
+      </div>
+    </div>
+    ${gr('😤 동민 의심도','g-dong2','suspicion',state.suspicion.dongmin,'%')}
+    <button class="continue-btn primary" onclick="nextScene()">결정적 증거 분석 →</button>
+  `;
+}
+
+/* PUZZLE 7 — 발등에 불이 떨어지다 (정답: 1번) */
+function renderPuzzle_7(el){
+  state.totalQuestions++;
+  el.innerHTML=`
+    ${sh('단서 분석실','단서 #7 — 긴급 상황 판단')}
+    <div class="puzzle-card">
+      <div class="puzzle-tag">관용표현 추리 #7</div>
+      <div class="puzzle-scene">
+        동민이는 USB를 가져갔지만 아직 영상을 삭제하지 못했다.<br>
+        학교 방과 후 방송까지 30분이 남았다.<br>
+        <strong>동민이는 초조하게 복도를 왔다 갔다 하며 땀을 흘렸다.</strong><br><br>
+        이 상황을 본 준호가 탐정에게 연락을 했다: "동민이 엄청 불안해 보여."
+      </div>
+      <div class="puzzle-question">🕵️ 동민이의 이 상황을 표현하는 관용표현은?</div>
+      <div class="choices" id="c-7">
+        ${cb(0,'꼬리가 길다')}
+        ${cb(1,'발등에 불이 떨어지다')}
+        ${cb(2,'목이 빠지도록')}
+        ${cb(3,'어깨가 무겁다')}
+      </div>
+      <div class="answer-feedback" id="f-7"></div>
+    </div>
+  `;
+  sp('c-7','f-7',1,'puzzle_7',[
+    {ok:false,text:'꼬리가 길다는 나쁜 짓이 오래 가면 들킨다는 뜻이에요. 현재 상황 묘사와 다르네요.'},
+    {ok:true,text:`맞습니다! <strong>발등에 불이 떨어지다</strong>는 급하고 위급한 상황이 닥쳤다는 뜻이에요.<br><br>🔍 <strong>사건 연결:</strong> 동민이에게 위기가 닥쳤어요. 이 순간이 동민이를 잡을 수 있는 마지막 기회입니다!`},
+    {ok:false,text:'목이 빠지도록은 몹시 기다린다는 뜻이에요. 동민이 상황은 기다림이 아니라 위기예요.'},
+    {ok:false,text:'어깨가 무겁다는 책임이나 부담이 크다는 뜻이에요. 더 긴급한 상황에는 다른 표현이 어울려요.'}
+  ]);
+}
+
+/* SCENE 14: 대면 장면 */
+function renderScene_Confrontation(el){
+  el.innerHTML=`
+    ${sh('교실 복도','동민 직접 대면')}
+    ${bb('⚠️ <strong>긴급:</strong> 방과 후 방송까지 20분 남았습니다')}
+    <div class="briefing-card">
+      <div class="briefing-title">🚨 대면 장면</div>
+      <div class="briefing-body">
+        <strong>${state.name} 탐정</strong>이 동민이 앞에 섰다.<br><br>
+        "${state.name}: 동민아, 가방 좀 보여줄 수 있어?"<br><br>
+        동민: "<em>...손에 땀을 쥐며 가방을 더 꽉 쥔다.</em> 왜? 내 가방 왜?"<br><br>
+        "${state.name}: 눈에 불을 켜고 찾아봤는데, 단서가 다 동민이 너를 가리키고 있어."<br><br>
+        동민: "<em>얼굴이 점점 굳어진다.</em>"
+      </div>
+    </div>
+    <div class="evidence-board">
+      <div class="evidence-board-title">대면 관찰 포인트</div>
+      <div class="evidence-items">
+        ${ei('😰','손에 땀을 쥐다','동민이 손이 떨리고 있다 — 이 표현의 뜻은?','new',()=>showNotif('msg','😰 관용표현','손에 땀을 쥐다: 몹시 긴장되거나 조마조마하다. 동민이 지금 극도로 긴장 중!'))}
+        ${ei('👀','눈에 불을 켜다','탐정이 단서를 열심히 찾았다는 표현','new',()=>showNotif('msg','👀 관용표현','눈에 불을 켜다: 매우 열심히 또는 집중해서 찾거나 살핀다'))}
+        ${ei('😶','얼굴이 두껍다','뻔뻔하게 끝까지 부인하는 것과 관련','new',()=>showNotif('alert','😶 관용표현','얼굴이 두껍다: 부끄러운 줄 모르고 뻔뻔하다 — 동민이 이 상황에서도 시치미를 떼고 있다'))}
+      </div>
+    </div>
+    <button class="continue-btn primary" onclick="nextScene()">결정적 추리 →</button>
+  `;
+  triggerShake();
+  setTimeout(()=>triggerDim(),500);
+  setTimeout(()=>undoDim(),2000);
+}
+
+/* PUZZLE 8 — 꼬리를 잡다 (정답: 2번) */
+function renderPuzzle_8(el){
+  state.totalQuestions++;
+  el.innerHTML=`
+    ${sh('단서 분석실','단서 #8 — 최후의 증거')}
+    <div class="puzzle-card">
+      <div class="puzzle-tag">관용표현 추리 #8 — 최종</div>
+      <div class="puzzle-scene">
+        탐정은 동민이 자리 메모지 뒷면에서 결정적 단서를 발견했다.<br>
+        "<em>14:23~14:31 삭제하면 됨</em>" — 이 시간대는 동민이 실수 장면이 담긴 구간이었다.<br><br>
+        <strong>이 메모 하나로 모든 것이 연결됐다.</strong><br>
+        동민이는 더 이상 부인할 수 없게 됐다.
+      </div>
+      <div class="puzzle-question">🕵️ 탐정이 동민의 비밀을 알아낸 이 상황에 어울리는 표현은?</div>
+      <div class="choices" id="c-8">
+        ${cb(0,'머리를 맞대다')}
+        ${cb(1,'등을 떠밀다')}
+        ${cb(2,'꼬리를 잡다')}
+        ${cb(3,'목이 빠지도록')}
+      </div>
+      <div class="answer-feedback" id="f-8"></div>
+    </div>
+  `;
+  sp('c-8','f-8',2,'puzzle_8',[
+    {ok:false,text:'머리를 맞대다는 함께 협력한다는 뜻이에요.'},
+    {ok:false,text:'등을 떠밀다는 억지로 하게 만든다는 뜻이에요.'},
+    {ok:true,text:`완벽합니다! <strong>꼬리를 잡다</strong>는 감추고 있던 잘못이나 비밀을 알아낸다는 뜻이에요.<br><br>🔍 <strong>사건 연결:</strong> 동민이 꼬리가 잡혔습니다. 꼬리가 길면 결국 잡히는 법이에요!`},
+    {ok:false,text:'목이 빠지도록은 몹시 기다린다는 뜻이에요.'}
+  ]);
+}
+
+/* SCENE 16: 최종 추리 */
+function renderScene_Final(el){
+  el.innerHTML=`
+    ${sh('최종 추리','USB를 가져간 사람을 지목하라')}
+    <div class="briefing-card" style="margin-bottom:14px;">
+      <div class="briefing-title">📋 최종 단서 요약</div>
+      <div class="briefing-body">
+        ${state.solvedPuzzles.has('puzzle_1')?'✅':'❌'} 준호 — <strong>귀가 얇아서</strong> 동민에게 이용당함<br>
+        ${state.solvedPuzzles.has('puzzle_3')?'✅':'❌'} 소연 — 평소 <strong>입이 가볍지만</strong> 이번만 침묵, 공범<br>
+        ${state.solvedPuzzles.has('puzzle_4')?'✅':'❌'} 동민 — <strong>눈썹 휘도록 바쁜 척</strong>, CCTV 알리바이 불일치<br>
+        ${state.solvedPuzzles.has('match_puzzle')?'✅':'❌'} 표현-인물 매칭 완료<br>
+        ${state.foundHidden?'⭐ 숨겨진 단서 발견':''}
+      </div>
+    </div>
+    <div class="puzzle-card">
+      <div class="puzzle-tag">최종 지목</div>
+      <div class="puzzle-scene">USB를 보관함에서 꺼내 가방에 숨긴 주범은 누구입니까?</div>
+      <div class="choices" id="final-c">
+        ${cb(0,'준호 — 복도에 나갔으니 기회가 있었다')}
+        ${cb(1,'소연 — 보관함 번호를 알고 있었다')}
+        ${cb(2,'동민 — 동기·알리바이·메모 모두 일치한다')}
+      </div>
+      <div class="answer-feedback" id="final-f"></div>
+    </div>
+  `;
+  document.querySelectorAll('#final-c .choice-btn').forEach((btn,i)=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('#final-c .choice-btn').forEach(b=>{b.disabled=true;b.classList.remove('correct','wrong');});
+      btn.classList.add(i===2?'correct':'wrong');
+      btn.querySelector('.choice-num').textContent=i===2?'✔':'✘';
+      const fb=document.getElementById('final-f');
+      if(i===2){
+        fb.className='answer-feedback correct';fb.innerHTML='<span class="feedback-icon">✅</span>동민이 맞습니다! 잠시 후 결말이 공개됩니다...';
+        setTimeout(()=>resolveEnding('dongmin'),1800);
+      } else if(i===0){
+        fb.className='answer-feedback wrong';fb.innerHTML='<span class="feedback-icon">❌</span>준호는 귀가 얇아서 이용당한 피해자예요.';
+        setTimeout(()=>resolveEnding('junho'),2000);
+      } else {
+        fb.className='answer-feedback wrong';fb.innerHTML='<span class="feedback-icon">❌</span>소연은 공범이지만 주도자가 아니에요.';
+        setTimeout(()=>resolveEnding('soyeon'),2000);
+      }
+    });
+  });
+}
+
+/* ============================================================
+   PUZZLE ENGINE — 오답 시 재시도 허용
+   ============================================================ */
+function sp(cid,fid,correctIdx,puzzleId,feedbacks){
+  const wrapper=document.getElementById(cid);
+  const btns=wrapper.querySelectorAll('.choice-btn');
+
+  function tryAnswer(i,btn){
+    const isCorrect=i===correctIdx;
+    // Reset all
+    btns.forEach(b=>{
+      b.classList.remove('correct','wrong','answered');
+      b.querySelector('.choice-num').textContent=btns[i]===b?'':(Array.from(btns).indexOf(b)+1);
+    });
+    // Reset numbers
+    btns.forEach((b,idx)=>b.querySelector('.choice-num').textContent=idx+1);
+
+    const fb=document.getElementById(fid);
+
+    if(isCorrect){
+      // Lock all on correct
+      btns.forEach(b=>{b.classList.add('answered');b.disabled=true;});
+      btn.classList.add('correct');
+      btn.querySelector('.choice-num').textContent='✔';
+      fb.className='answer-feedback correct';
+      fb.innerHTML=`<span class="feedback-icon">✔</span>${feedbacks[i].text}`;
+      state.correctCount++;
+      state.solvedPuzzles.add(puzzleId);
+      state.choices[puzzleId]=i;
+      boostReasoning(15);
+      // Auto next button
+      setTimeout(()=>{
+        if(!document.getElementById('auto-next-'+puzzleId)){
+          const nb=document.createElement('button');
+          nb.className='continue-btn primary';nb.id='auto-next-'+puzzleId;
+          nb.textContent='다음으로 →';nb.onclick=nextScene;
+          fb.after(nb);
+        }
+      },1000);
+    } else {
+      // Wrong — show feedback but allow retry
+      btn.classList.add('wrong');
+      btn.querySelector('.choice-num').textContent='✘';
+      fb.className='answer-feedback wrong';
+      fb.innerHTML=`<span class="feedback-icon">✘</span>${feedbacks[i].text}<span class="retry-hint">↩ 다시 선택할 수 있어요</span>`;
+      // Time penalty
+      state.timeLeft=Math.max(0,state.timeLeft-20);
+      showNotif('alert','⏰ 오답','시간이 20초 감소했습니다');
+      // Re-enable other buttons after 800ms
+      setTimeout(()=>{
+        btn.classList.remove('wrong');
+        btn.querySelector('.choice-num').textContent=i+1;
+        fb.style.display='none';
+      },1800);
+    }
+  }
+
+  btns.forEach((btn,i)=>{
+    btn.addEventListener('click',()=>{
+      if(btn.classList.contains('answered')) return;
+      tryAnswer(i,btn);
+    });
+  });
+}
+
+/* ============================================================
+   DRAG AND DROP
+   ============================================================ */
+let draggingEl=null, selectedCard=null;
+function startDrag(el){draggingEl=el;el.classList.add('dragging');}
+function touchStart(el){selectedCard=el;}
+function touchEnd(evt,el){
+  const touch=evt.changedTouches[0];
+  const target=document.elementFromPoint(touch.clientX,touch.clientY);
+  const zone=target?target.closest('.drop-zone'):null;
+  if(zone&&selectedCard) dropOnZone(zone,selectedCard);
+  selectedCard=null;
+}
+function cardClick(el){
+  if(el.classList.contains('used')) return;
+  document.querySelectorAll('.expr-card').forEach(c=>c.classList.remove('selected-for-drop'));
+  el.classList.add('selected-for-drop');
+  selectedCard=el;
+}
+function setupDragDrop(){
+  document.querySelectorAll('.drop-zone').forEach(zone=>{
+    zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over');});
+    zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+    zone.addEventListener('drop',e=>{
+      e.preventDefault();zone.classList.remove('drag-over');
+      if(draggingEl){dropOnZone(zone,draggingEl);draggingEl.classList.remove('dragging');draggingEl=null;}
+    });
+    zone.addEventListener('click',()=>{
+      if(selectedCard&&!zone.classList.contains('filled')){dropOnZone(zone,selectedCard);selectedCard=null;}
+    });
+  });
+}
+function dropOnZone(zone,card){
+  if(zone.classList.contains('filled')) return;
+  const expr=card.dataset.expr, correct=zone.dataset.correct;
+  const slot=zone.querySelector('.dz-slot');
+  if(expr===correct){
+    zone.classList.add('filled');slot.textContent=expr;slot.style.color='var(--green-ok)';
+    card.classList.add('used');card.classList.remove('selected-for-drop');
+    boostReasoning(8);
+    const allFilled=[...document.querySelectorAll('.drop-zone')].every(z=>z.classList.contains('filled'));
+    if(allFilled){
+      state.correctCount++;state.solvedPuzzles.add('match_puzzle');
+      const fb=document.getElementById('match-feedback');
+      fb.className='answer-feedback correct';
+      fb.innerHTML='<span class="feedback-icon">✔</span>완벽합니다! 세 인물의 특성이 관용표현으로 분류됐어요.<br>→ 준호(귀가 얇다) = 이용당한 피해자<br>→ 소연(입이 가볍다) = 평소 발설, 이번만 침묵<br>→ 동민(간이 크다) = 겁없이 계획 실행';
+      document.getElementById('match-next-btn').classList.remove('hidden');
+      showNotif('msg','🔓 단서 해금','새로운 단서가 열렸습니다!');
+    }
+  } else {
+    zone.classList.add('wrong-fill');slot.textContent=expr;slot.style.color='var(--red-alert)';
+    showNotif('alert','❌ 불일치','다시 시도해보세요. 시간 15초 감소');
+    state.timeLeft=Math.max(0,state.timeLeft-15);
+    setTimeout(()=>{
+      zone.classList.remove('wrong-fill');
+      slot.textContent='여기에 끌어다 놓기';slot.style.color='';
+      card.classList.remove('used','selected-for-drop');
+    },1200);
+  }
+}
+
+/* ============================================================
+   HIDDEN CLUES
+   ============================================================ */
+function checkHiddenClue(){
+  state.secretClickCount++;
+  if(state.secretClickCount>=3&&!state.foundHidden){
+    state.foundHidden=true;
+    triggerDim();setTimeout(()=>undoDim(),1500);
+    showNotif('alert','⭐ 숨겨진 단서 발견!','단톡방 14:14 동민 메시지 — "..." 바로 전에 메시지 삭제 흔적 있음');
+    boostReasoning(20);boostSuspicion('dongmin',15);
+    setTimeout(()=>showNotif('msg','🏅 업적','숨겨진 단서 발견! 획득'),800);
+  } else if(!state.foundHidden){
+    showNotif('msg','🔍','더 자세히 살펴보세요... ('+(3-state.secretClickCount)+'번 더)');
+  }
+}
+function checkHiddenClue2(){
+  if(!state.foundHidden){state.secretClickCount=3;checkHiddenClue();return;}
+  showNotif('msg','📝','메모 뒷면: "소연이한테 입 맞추자고 했음" — 계획적 공모 확인!');
+  boostReasoning(10);
+}
+
+/* ============================================================
+   GAUGES
+   ============================================================ */
+function boostReasoning(v){
+  state.reasoning=Math.min(100,state.reasoning+v);
+  const el=document.getElementById('g-reason');
+  if(el) el.style.width=state.reasoning+'%';
+}
+function boostSuspicion(who,v){
+  state.suspicion[who]=Math.min(100,state.suspicion[who]+v);
+  const elMap={dongmin:['g-dong','g-dong2'],soyeon:['g-soy']};
+  if(elMap[who]) elMap[who].forEach(id=>{const e=document.getElementById(id);if(e)e.style.width=state.suspicion[who]+'%';});
+}
+
+/* ============================================================
+   TIMER
+   ============================================================ */
+function startTimer(){
+  state.timerInterval=setInterval(()=>{
+    state.timeLeft--;state.elapsedSeconds++;
+    updateTimerUI();
+    if(state.timeLeft<=0){stopTimer();showNotif('alert','⏰ 시간 초과','전교 방송이 시작됐습니다');setTimeout(()=>resolveEnding('timeout'),1500);}
+  },1000);
+}
+function stopTimer(){if(state.timerInterval){clearInterval(state.timerInterval);state.timerInterval=null;}}
+function updateTimerUI(){
+  const m=Math.floor(state.timeLeft/60),s=state.timeLeft%60;
+  document.getElementById('timer-text').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  const w=document.getElementById('timer-wrap');
+  w.className=state.timeLeft<=60?'danger':state.timeLeft<=180?'warning':'';
+}
+
+/* ============================================================
+   HINTS
+   ============================================================ */
+function openHint(){
+  const scene=SCENES[state.currentScene];
+  const hint=HINTS[scene.id];
+  if(!hint){showNotif('msg','📓','이 장면은 힌트가 없어요.');return;}
+  document.getElementById('modal-title').textContent=hint.title;
+  document.getElementById('modal-body').innerHTML=hint.body;
+  const pen=state.type==='reasoning'?3:5;
+  document.getElementById('modal-warning').textContent=`⚠ 수첩 사용 시 최종 점수 ${pen}점 감소`;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+function useHint(){state.hintCount++;document.getElementById('hint-counter').textContent=`수첩 ${state.hintCount}회`;closeModal();showNotif('msg','📓 수첩 열람','추리 방향을 확인했습니다');}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('active');}
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+function showNotif(type,title,body){
+  const wrap=document.getElementById('notif-wrap');
+  const card=document.createElement('div');card.className='notif-card';
+  const icons={msg:'💬',alert:'⚠️',broadcast:'📢'};
+  card.innerHTML=`<div class="notif-header"><div class="notif-icon">${icons[type]||'🔔'}</div><div class="notif-title ${type}">${title}</div></div><div class="notif-body">${body}</div>`;
+  wrap.appendChild(card);
+  setTimeout(()=>{card.classList.add('fading');setTimeout(()=>card.remove(),300);},3500);
+}
+
+/* ============================================================
+   EFFECTS
+   ============================================================ */
+function triggerShake(){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600);}
+function triggerDim(){document.getElementById('dim-overlay').classList.add('dim');}
+function undoDim(){document.getElementById('dim-overlay').classList.remove('dim');}
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+function buildProgress(){
+  const prog=document.getElementById('hud-progress');prog.innerHTML='';
+  SCENES.forEach((_,i)=>{const d=document.createElement('div');d.className='prog-dot';d.id='pd-'+i;prog.appendChild(d);});
+  updateProgress();
+}
+function updateProgress(){
+  SCENES.forEach((_,i)=>{
+    const d=document.getElementById('pd-'+i);if(!d)return;
+    d.className='prog-dot'+(i<state.currentScene?' done':i===state.currentScene?' current':'');
+  });
+}
+
+/* ============================================================
+   ENDING
+   ============================================================ */
+function resolveEnding(choice){
+  stopTimer();
+  const allOk=state.correctCount>=6&&state.solvedPuzzles.has('match_puzzle');
+  let key;
+  if(choice==='dongmin'&&allOk&&state.foundHidden) key='secret_end';
+  else if(choice==='dongmin') key='true_end';
+  else if(choice==='junho') key='misunderstand_junho';
+  else if(choice==='soyeon') key='misunderstand_soyeon';
+  else key='timeout';
+
+  const ending=ENDINGS[key];
+  state.endingKey=key;state.endScore=ending.score;
+
+  const el=document.getElementById('screen-ending');
+  el.innerHTML=`
+    <div class="ending-badge ${ending.badgeClass}">${ending.badge}</div>
+    <div class="ending-title">${ending.title}</div>
+    <div class="ending-desc">${ending.desc}</div>
+    <button class="btn-primary" onclick="showResult()">결과 리포트 보기</button>
+    <button class="btn-secondary mt-12" onclick="location.reload()">처음부터 다시</button>
+  `;
+  showScreen('ending');
+  document.getElementById('hud').style.display='none';
+}
+
+function showResult(){
+  const el=state.elapsedSeconds;
+  const mm=String(Math.floor(el/60)).padStart(2,'0'),ss=String(el%60).padStart(2,'0');
+  const acc=state.totalQuestions>0?Math.round((state.correctCount/state.totalQuestions)*100):0;
+  let base=state.endScore;
+  base-=state.hintCount*(state.type==='reasoning'?3:5);
+  base+=acc;
+  if(state.type==='speed') base+=Math.max(0,Math.floor((state.timeLeft/state.timeLimit)*20));
+
+  let grade,gsub;
+  if(base>=200){grade='천재 탐정';gsub='전설적인 추리력의 소유자';}
+  else if(base>=150){grade='명탐정';gsub='날카로운 관찰과 논리';}
+  else if(base>=100){grade='수습 탐정';gsub='성장 중인 탐정';}
+  else{grade='감 탐정';gsub='감으로 버티는 타입';}
+
+  const allAch=[
+    {label:'🧠 수첩 없이 클리어',earned:state.hintCount===0},
+    {label:'⭐ 숨겨진 단서 발견',earned:state.foundHidden},
+    {label:'⚡ 10분 내 해결',earned:el<600},
+    {label:'✔ 8문제 전부 정답',earned:state.correctCount>=state.totalQuestions&&state.totalQuestions>=8},
+    {label:'🔓 진실 엔딩 달성',earned:state.endingKey==='true_end'||state.endingKey==='secret_end'},
+    {label:'🌟 완전 해결 달성',earned:state.endingKey==='secret_end'}
+  ];
+
+  const resEl=document.getElementById('screen-result');
+  resEl.innerHTML=`
+    <div class="brief-badge" style="margin-bottom:16px;">📊 탐정 리포트</div>
+    <div class="grade-display">
+      <div style="font-size:0.72rem;letter-spacing:0.12em;color:var(--text-muted);margin-bottom:6px;">최종 등급</div>
+      <div class="grade-text">${grade}</div>
+      <div class="grade-sub">${gsub}</div>
+    </div>
+    <div class="result-card">
+      <div class="result-grid">
+        <div class="result-stat"><div class="result-stat-val">${mm}:${ss}</div><div class="result-stat-label">플레이 시간</div></div>
+        <div class="result-stat"><div class="result-stat-val">${state.hintCount}</div><div class="result-stat-label">수첩 사용</div></div>
+        <div class="result-stat"><div class="result-stat-val">${acc}%</div><div class="result-stat-label">정답률</div></div>
+        <div class="result-stat"><div class="result-stat-val">${state.foundHidden?0:1}</div><div class="result-stat-label">놓친 단서</div></div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;letter-spacing:0.06em;">🏅 업적</div>
+      <div class="achievement-grid">${allAch.map(a=>`<div class="achievement-badge ${a.earned?'':'locked'}">${a.label}</div>`).join('')}</div>
+    </div>
+    <div class="result-card">
+      <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">📚 이번 사건에서 배운 관용표현 (${Object.keys(EXPR_DICT).length}개)</div>
+      ${Object.entries(EXPR_DICT).map(([w,d])=>`<div class="expr-summary-item"><div class="expr-word">${w}</div><div class="expr-def">${d}</div></div>`).join('')}
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+      <button class="btn-primary" onclick="location.reload()">다시 플레이</button>
+      <button class="btn-secondary" onclick="showScreen('ending')">엔딩 다시 보기</button>
+    </div>
+  `;
+  showScreen('result');
+}
+
+/* ============================================================
+   SCREEN
+   ============================================================ */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('screen-'+name);
+  if(el){el.classList.add('active');window.scrollTo(0,0);}
+}
+
+/* ============================================================
+   HTML HELPERS
+   ============================================================ */
+function sh(loc,title){return`<div class="scene-header"><div class="scene-location">${loc}</div><div class="scene-title">${title}</div></div>`;}
+function bb(text){return`<div class="broadcast-bar"><div class="broadcast-icon">📢</div><div class="broadcast-text">${text}</div></div>`;}
+function cm(name,ini,text,time){return`<div class="msg"><div class="chat-avatar">${ini}</div><div class="msg-bubble">${text}</div><div class="msg-time">${time}<br><span style="font-size:0.62rem;">${name}</span></div></div>`;}
+function ei(icon,name,hint,type,cb){
+  const badge=type==='new'?'<span class="ev-badge new">NEW</span>':'<span class="ev-badge hidden">숨김</span>';
+  return`<div class="evidence-item" onclick="(${cb.toString()})()"><div class="ev-icon">${icon}</div><div class="ev-content"><div class="ev-name">${name}</div><div class="ev-hint">${hint}</div></div>${badge}</div>`;
+}
+function cb(num,text){return`<button class="choice-btn"><div class="choice-num">${num+1}</div>${text}</button>`;}
+function dz(id,label,desc,correct){
+  return`<div class="drop-zone" id="${id}" data-correct="${correct}" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="event.preventDefault();this.classList.remove('drag-over');if(draggingEl){dropOnZone(this,draggingEl);draggingEl.classList.remove('dragging');draggingEl=null;}">
+    <div class="dz-label"><strong>${label}</strong><br><span style="font-size:0.72rem;color:var(--text-muted);">${desc}</span></div>
+    <div class="dz-slot">끌어다 놓기</div>
+  </div>`;
+}
+function gr(label,id,type,val,unit){
+  return`<div class="gauge-row"><div class="gauge-label">${label}</div><div class="gauge-track"><div class="gauge-fill ${type}" id="${id}" style="width:${val}%"></div></div><div class="gauge-val">${val}${unit}</div></div>`;
+}
+
+/* ============================================================
+   SCHEDULED NOTIFS
+   ============================================================ */
+const scheduledNotifs=[
+  [60,'broadcast','📢 방송','오늘 방과 후 전교 회의 예정. 모든 학생 준비해주세요'],
+  [120,'msg','💬 준호','탐정 잘 되고 있어? 동민이 좀 이상한 것 같은데'],
+  [240,'alert','⚠️ 긴급','USB 없이는 내일 발표회 불가 — 남은 시간을 확인하세요'],
+  [420,'broadcast','📢 방송','방과 후 활동 30분 전 — 서두르세요'],
+  [600,'alert','🚨 위기','동민이 가방을 들고 교문 쪽으로 이동 중이라는 제보가 들어왔습니다!'],
+  [720,'msg','💬 소연','(읽음 표시만 계속 뜨고 대답이 없다)']
+];
+setInterval(()=>{
+  if(!state.startTime) return;
+  const elapsed=Math.floor((Date.now()-state.startTime)/1000);
+  scheduledNotifs.forEach(n=>{if(!n.fired&&elapsed>=n[0]){n.fired=true;showNotif(n[1],n[2],n[3]);}});
+},5000);
+
+document.addEventListener('DOMContentLoaded',()=>showScreen('intro'));
+</script>
+</body>
+</html>
